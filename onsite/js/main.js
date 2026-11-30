@@ -4,6 +4,8 @@
 //   #/event/<id>/ros       an event's run of show
 //   #/event/<id>/pack      an event's packing list
 //   #/materials            QED's master material list
+//   #k=<key>[/<day id>]    the crew's shared run of show (no login,
+//                          views/shared.js); nothing else of the app runs
 
 import { IS_PREVIEW, HQ_BASE } from "./hqBase.js";
 import * as store from "./storage.js";
@@ -12,10 +14,15 @@ import * as eventView from "./views/event.js";
 import * as materialsView from "./views/materials.js";
 import * as unlockView from "./views/unlock.js";
 import { escapeHtml } from "./utils/html.js";
+import * as sharedView from "./views/shared.js";
+
+// Opened from a crew link (#k=<key>): no login, only that event's run of show.
+const SHARED = Boolean(sharedView.keyFromHash());
 
 // The shared HQ switcher in the top bar (served by ownhq.app). Loaded on the
-// side: offline or if it fails, "Onsite HQ" stays a plain link.
-import(HQ_BASE + "switcher.js").catch(() => {});
+// side: offline or if it fails, "Onsite HQ" stays a plain link. Not on a crew
+// link (they have no HQ account).
+if (!SHARED) import(HQ_BASE + "switcher.js").catch(() => {});
 
 const routes = {
   events: { title: "Events", view: eventsView },
@@ -158,7 +165,14 @@ if ("serviceWorker" in navigator) {
     .catch((error) => console.warn("Offline mode unavailable:", error));
 }
 
-start().catch((error) => {
+const begin = SHARED
+  ? () => {
+    if (IS_PREVIEW) document.body.classList.add("is-preview");
+    document.documentElement.dataset.ready = "true";
+    return sharedView.start({ viewEl, syncEl, titleEl });
+  }
+  : start;
+begin().catch((error) => {
   document.documentElement.dataset.ready = "true";
   viewEl.innerHTML = `<p class="error">Onsite HQ could not start: ${escapeHtml(error.message || error)}</p>`;
 });

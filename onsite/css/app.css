@@ -152,6 +152,15 @@ body.is-locked .sync{visibility:hidden}
 .top-nav a.active{color:var(--hq-accent-text);background:var(--hq-accent-light)}
 @media (max-width:559px){.top-nav{margin-left:0}.top-nav a{padding:0 8px;font-size:13px}.brand span{display:none}}
 body.is-locked .top-nav{visibility:hidden}
+/* Crew link (#k=…): no app navigation, the brand is not a link */
+body.is-shared .top-nav{display:none}
+body.is-shared .brand{pointer-events:none}
+body.is-shared .top-row{justify-content:space-between}
+body.is-shared .line-open{cursor:default}
+.shared-kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hq-accent-text)}
+.shared-msg{max-width:520px;margin:48px auto;text-align:center;display:grid;gap:12px;justify-items:center}
+.shared-msg h1{margin:0;font-size:22px;font-weight:600}
+.shared-msg p{margin:0}
 
 /* Rows of buttons, chips, switches */
 .btn-row{display:flex;flex-wrap:wrap;gap:8px}

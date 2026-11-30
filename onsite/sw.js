@@ -11,7 +11,7 @@
 //
 // Change VERSION when the list of files below changes.
 
-const VERSION = "onsite-v6";
+const VERSION = "onsite-v7";
 const SHELL = [
   "./",
   "index.html",
@@ -40,6 +40,8 @@ const SHELL = [
   "js/views/materials.js",
   "js/views/unlock.js",
   "js/views/shareLink.js",
+  "js/views/shared.js",
+  "js/sharedStore.js",
 ];
 
 self.addEventListener("install", (event) => {

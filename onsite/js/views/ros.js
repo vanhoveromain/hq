@@ -14,14 +14,26 @@
 //     turns a pasted list (from the programme, Excel, Word) into lines.
 //     "Import from link" reads a programme page / PDF (views/importProgramme.js).
 //   - Filters: kind, owner, room. "Live view" hides everything else (iPad).
+//   - Shared view (crew link #k=<key>, views/shared.js): same screen on the
+//     link's data (sharedStore.js), read only except the ticks (if the link
+//     allows them): no editing, quick add, paste or import.
 
-import * as store from "../storage.js";
+import * as ownStore from "../storage.js";
 import { escapeHtml, icon } from "../utils/html.js";
 import { openDialog } from "../utils/dialog.js";
 import { showToast } from "../utils/toast.js";
 import { brusselsToday, formatDay } from "../utils/dates.js";
 import { openImport } from "./importProgramme.js";
 import { OWNERS, DEFAULT_OWNER, orderedDays, hhmm, brusselsNow, minutesBetween, sortLines, programmeEnd, parsePastedLines, stageLabel, stageState } from "../rules.js";
+
+// The data: your own copy (storage.js), or the crew link's (useShared).
+let store = ownStore;
+let shared = null; // { store, canTick(), dayHref(day) } in the shared view
+
+export function useShared(config) {
+  shared = config;
+  store = config.store;
+}
 
 const ui = { kind: "all", owner: "", room: "", previewAt: null, scrolledFor: null, quickKind: "task" };
 let clock = null;
@@ -62,7 +74,7 @@ export function render(el, event, dayParam) {
   el.innerHTML = `
     <div class="ros-bar">
       <nav class="day-tabs" aria-label="Days">
-        ${days.map((d) => `<a href="#/event/${event.id}/ros/${d.id}" class="${d.id === day.id ? "active" : ""}">
+        ${days.map((d) => `<a href="${shared ? shared.dayHref(d) : `#/event/${event.id}/ros/${d.id}`}" class="${d.id === day.id ? "active" : ""}">
           <b>${escapeHtml(d.tabLabel)}</b><small>${escapeHtml(shortDay(d.day))}${d.day === today ? " · today" : ""}</small></a>`).join("")}
       </nav>
       <div class="btn-row">
@@ -79,17 +91,17 @@ export function render(el, event, dayParam) {
         ${owners.length ? `<select class="chip-select" data-filter-owner aria-label="Owner"><option value="">Everyone</option>${owners.map((o) => `<option ${o === ui.owner ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select>` : ""}
         ${rooms.length ? `<select class="chip-select" data-filter-room aria-label="Room"><option value="">All rooms</option>${rooms.map((r) => `<option ${r === ui.room ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>` : ""}
       </div>
-      <div class="btn-row">
+      ${shared ? "" : `<div class="btn-row">
         <button type="button" class="btn secondary small" data-import>Import from link</button>
         <button type="button" class="btn secondary small" data-paste>Paste lines</button>
-      </div>
+      </div>`}
     </div>
     <ol class="timeline">
       ${timelineHtml(lines, live ? now : null, all)}
     </ol>
     ${all.length && !lines.length ? `<p class="empty">Nothing matches these filters.</p>` : ""}
-    ${all.length ? "" : `<p class="empty">No lines yet for ${escapeHtml(day.tabLabel)}. Import the programme from its link, add lines below, or use “Paste lines”.</p>`}
-    <form class="quick-add" autocomplete="off">
+    ${all.length ? "" : shared ? `<p class="empty">Nothing planned yet for ${escapeHtml(day.tabLabel)}.</p>` : `<p class="empty">No lines yet for ${escapeHtml(day.tabLabel)}. Import the programme from its link, add lines below, or use “Paste lines”.</p>`}
+    ${shared ? "" : `<form class="quick-add" autocomplete="off">
       <div class="seg" role="group" aria-label="Kind">
         <button type="button" data-qkind="task" aria-pressed="${ui.quickKind === "task"}">Task</button>
         <button type="button" data-qkind="programme" aria-pressed="${ui.quickKind === "programme"}">Programme</button>
@@ -98,7 +110,7 @@ export function render(el, event, dayParam) {
       <input name="end" type="time" aria-label="End (optional)">
       <input name="title" required maxlength="300" placeholder="${ui.quickKind === "task" ? "Task, e.g. Mic check plenary" : "Session, e.g. Keynote"}" aria-label="Title">
       <button type="submit" class="btn">${icon("plus")} Add</button>
-    </form>`;
+    </form>`}`;
 
   wire(el, event, day, all);
 
@@ -216,6 +228,7 @@ function timelineHtml(lines, now, all) {
 // Tasks: done. Programme sessions: finished on stage (the next one in the
 // room then moves to "Now").
 function tickHtml(r, label) {
+  if (shared && !shared.canTick()) return "";
   const what = label || (r.kind === "programme" ? "Session finished" : "Done");
   return `<button type="button" class="tick${r.kind === "programme" ? " prog" : ""}" data-tick="${r.id}" aria-pressed="${Boolean(r.done_at)}" aria-label="${escapeHtml(what)}: ${escapeHtml(r.title)}" title="${escapeHtml(what)}">${icon("check")}</button>`;
 }
@@ -243,6 +256,7 @@ function wire(el, event, day, all) {
       g.title.focus();
       return;
     }
+    if (t.dataset.tick && shared) return sharedTick(t.dataset.tick, redraw);
     if (t.dataset.tick) {
       const line = store.get("ros", t.dataset.tick);
       const doneAt = line.done_at ? null : new Date().toISOString();
@@ -250,6 +264,7 @@ function wire(el, event, day, all) {
       if (doneAt) showToast(`${line.kind === "programme" ? "Finished" : "Done"}: ${line.title}`, { actionLabel: "Undo", onAction: () => { store.update("ros", line.id, { done_at: null }); redraw(); } });
       return redraw();
     }
+    if (shared && (t.dataset.edit || "paste" in t.dataset || "import" in t.dataset)) return; // read only
     if (t.dataset.edit) return openLineForm(event, day, store.get("ros", t.dataset.edit), redraw);
     if ("paste" in t.dataset) return openPaste(event, day, redraw);
     if ("import" in t.dataset) return openImport(event, redraw);
@@ -271,6 +286,7 @@ function wire(el, event, day, all) {
   }
 
   const form = el.querySelector(".quick-add");
+  if (!form) return; // shared view: no quick add
   form.onsubmit = (e) => {
     e.preventDefault();
     const title = form.title.value.trim();
@@ -291,6 +307,30 @@ function wire(el, event, day, all) {
     next.start.value = start;
     next.title.focus();
   };
+}
+
+// Crew link: the tick is sent at once; if it's refused or there's no
+// connection, it's put back and the reason shown.
+async function sharedTick(id, redraw) {
+  const line = store.get("ros", id);
+  if (!line) return;
+  const doneAt = line.done_at ? null : new Date().toISOString();
+  const what = line.kind === "programme" ? "Finished" : "Done";
+  const saving = store.update("ros", id, { done_at: doneAt });
+  redraw();
+  try {
+    await saving;
+    if (doneAt) showToast(`${what}: ${line.title}`, { actionLabel: "Undo", onAction: () => sharedUndo(id, redraw) });
+  } catch (error) {
+    showToast(error.message);
+  }
+  redraw();
+}
+async function sharedUndo(id, redraw) {
+  const saving = store.update("ros", id, { done_at: null });
+  redraw();
+  await saving; // an error is shown by the toast ("Could not undo")
+  redraw();
 }
 
 function askPreviewTime(redraw) {

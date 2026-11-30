@@ -125,6 +125,19 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    only), Save; "New link" (two clicks; new 64-hex key from crypto.getRandomValues, the old link stops). Offline =
    toast "needs a connection". sw.js VERSION onsite-v6 (+ shareLink.js). Tested in Chromium with a stand-in database
    (create, copy, view only, reopen, new key, off, offline, phone 375 px)
+   6.3 Shared view (crew link, no login): main.js sees #k=<64 hex>[/<day id>] -> views/shared.js only (no login,
+   no switcher, body.is-shared hides the nav; the brand is not a link). js/sharedStore.js: same read interface as
+   storage.js (list / get / subscribe) on onsite_shared_read (storage.sharedRead); last copy in localStorage
+   "onsite.shared" (one link per device), refresh every 20 s while visible + online / back to the page / tap the pill;
+   pill "Live · 15:33" / "Offline · copy of 15:33" / "Link off". Ticks: update("ros", id, {done_at}) only, shown at
+   once, sent at once (storage.sharedTick), refused / no connection = put back + toast. ros.js useShared({store,
+   canTick, dayHref}): same screen (day tabs, Now / Next, timeline, filters, Live view, Preview live) without Share /
+   Edit / tabs / quick add / paste / import; tapping a line does nothing; no tick boxes on a view-only link. Dead
+   link (wrong key, off, archived) = "This link doesn't work anymore" + cached copy cleared. sw.js onsite-v7
+   (+ shared.js, sharedStore.js). Tested in Chromium with a stand-in database (rpc same rules as the SQL): no event
+   notes / packing list / other event shown, tick + Undo saved, finishing a session moves Now on, owner tick shows
+   after refresh, day tabs keep the key, no-connection tick put back, dropped connection shows the last copy,
+   view only, link off, wrong key, phone 375 px + Live view, owner app unchanged
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

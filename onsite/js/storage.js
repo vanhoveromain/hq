@@ -482,6 +482,28 @@ function needOnline() {
   if (navigator.onLine === false) throw new Error("The share link needs a connection.");
 }
 function friendly(error) {
-  if (isNetworkError(error)) return new Error("No connection to the database. Try again.");
+  if (isNetworkError(error)) return new Error("No connection: not saved. Try again.");
   return new Error(error.message || String(error));
+}
+
+
+// ---------------------------------------------------------------------
+// The crew's shared view (#k=<key>, no login): the only two calls it makes
+// ---------------------------------------------------------------------
+
+// { event, days, ros, can_tick } or null (wrong key / link off / archived).
+export async function sharedRead(key) {
+  let res;
+  try { res = await db.rpc("onsite_shared_read", { p_key: key }); } catch (thrown) { throw friendly(thrown); }
+  if (res.error) throw friendly(res.error);
+  return res.data;
+}
+
+// Ticks / unticks a line. Returns its new done_at (null = unticked).
+export async function sharedTick(key, itemId, done) {
+  if (navigator.onLine === false) throw new Error("No connection: the tick wasn't saved.");
+  let res;
+  try { res = await db.rpc("onsite_shared_tick", { p_key: key, p_item: itemId, p_done: done }); } catch (thrown) { throw friendly(thrown); }
+  if (res.error) throw friendly(res.error);
+  return res.data;
 }
