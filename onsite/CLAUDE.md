@@ -110,6 +110,14 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    event name / dates / venue on top, "Packing list" + packed n/N + back n/N + date, Packed + Back box per item
    (ticks already made printed as ✓). Print .tick: min-height:0 (".back" is also the back link's class, 36 px).
    Tested in Chromium (fake event, 47 items, some ticked: 3 A4 pages)
+6. Share link per event (Romain, 2026-11-30: "public link" for BC4EU; scope chosen: run of show, crew can tick).
+   Plan: 1 database · 2 "Share" on the event page (create / copy / change key / off) · 3 shared view
+   (#k=<key>, no login, run of show only, ticks via the function, no edit / add / import / packing list) · 4 test + live.
+   6.1 Migration 20261130000001 (add-only: onsite_event_links + onsite_shared_read / onsite_shared_tick, security
+   definer, anon reads no table; key 64 hex in the "#", unique; enabled + can_tick; archived event = link dead;
+   event notes never shared, line notes are). Written + tested on a local Postgres 2026-11-30 (anon tables closed,
+   right / wrong / junk key, other account, tick / re-tick / untick, line of another event, view-only, off, key
+   change, archived, cascade). TO RUN in the QED project by Romain
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

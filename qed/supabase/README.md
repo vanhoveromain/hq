@@ -36,6 +36,7 @@ One database serves local testing and the live app, so every migration is flagge
 | `onsite_ros_items` | Onsite HQ: run of show; `programme` lines (no tick) and `task` lines (`done_at`) |
 | `onsite_materials` | Onsite HQ: QED's master material list |
 | `onsite_pack_items` | Onsite HQ: an event's packing list (`packed_at`, `returned_at`) |
+| `onsite_event_links` | Onsite HQ: an event's secret share link (key, on/off, crew may tick) |
 | `staff_docs` | Staff HQ (staff.ownhq.app, same database): the staff schedule, one row per document (`config/main`, `events/<id>`, `notes/<date>`) |
 | `staff_editors` | Staff HQ: who may change the schedule (Romain) |
 | `staff_link` | Staff HQ: the key of the team's secret link (one row) |
@@ -53,3 +54,12 @@ One database serves local testing and the live app, so every migration is flagge
 - Team link: `select 'https://staff.ownhq.app/#k=' || key from public.staff_link;`
 - Link leaked? Change the key (old link stops at once):
   `update public.staff_link set key = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');`
+
+## Onsite HQ share links (migration 20261130000001)
+
+- One secret link per event: `onsite.ownhq.app/#k=<key>`, no login. Opens that event's days + run of show only
+  (no packing list, no event notes); the crew may tick lines (`can_tick`, default on). Nothing else is writable.
+- anon reads no table: only `onsite_shared_read(key)` and `onsite_shared_tick(key, line, done)`, which check the key.
+- Links: `select e.name, l.enabled, l.can_tick, 'https://onsite.ownhq.app/#k=' || l.key from public.onsite_event_links l join public.onsite_events e on e.id = l.event_id;`
+- Link leaked? Change the key (old link stops at once):
+  `update public.onsite_event_links set key = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where event_id = '<event id>';`
