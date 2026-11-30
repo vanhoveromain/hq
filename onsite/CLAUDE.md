@@ -102,6 +102,10 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    HQ switcher (Romain, 2026-11-26): hq-home/switcher.js lists Onsite HQ (id "onsite", symbol = onsite-hq.svg, after
    QED HQ; shown when hq_access has 'onsite'); Onsite HQ's top bar uses <hq-switcher current="onsite"> (loaded from
    HQ_BASE in main.js; offline the plain "Onsite HQ" link stays); "Test version" label moved to .top-row::after
+   3b. Material list "Print / PDF" (Romain, 2026-11-30): button next to "+ Item" -> window.print() (print, or
+   Save as PDF; iPad: Share > Save to Files). @media print in app.css: no app chrome, black on white, title +
+   item count + date, a tick box per item, boxes may split across pages (heading kept with its first item).
+   Tested in Chromium (PDF of the standard list: 3 A4 pages)
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

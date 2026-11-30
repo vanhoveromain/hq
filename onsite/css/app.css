@@ -285,3 +285,28 @@ body.is-live .line-open b{font-size:17px}
 .pill.on-stage{background:var(--hq-accent);color:var(--hq-on-accent)}
 .line.programme.is-done{opacity:.6}
 .people-note{color:var(--hq-accent-text);font-weight:500}
+
+/* Print / PDF (material list): black on white, no app chrome, a tick box per item. */
+.print-head{display:none}
+@media print{
+  @page{margin:14mm}
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:11pt;display:block;min-height:0}
+  .top,.footer,.page-title,.section-head,.toast,dialog{display:none!important}
+  .main{padding:0}
+  .wrap{max-width:none;padding:0}
+  .print-head{display:block;margin:0 0 12pt}
+  .print-head h2{margin:0;font-size:16pt;font-weight:600}
+  .print-head p{margin:2pt 0 0;font-size:9pt;color:#555}
+  .pack-group{margin:0 0 10pt}
+  .pack-head{display:flex;gap:8pt;padding:0 0 3pt;border-bottom:1pt solid #000;break-after:avoid}
+  .pack-head h3{font-size:11pt}
+  .pack-head span{color:#555}
+  .pack-list{border:0;border-radius:0;background:none}
+  .pack-row{break-inside:avoid}
+  .pack-row+.pack-row{border-top:.5pt solid #ccc}
+  .pack-name{display:grid;grid-template-columns:12pt 1fr;column-gap:8pt;min-height:0;padding:4pt 0;font-size:10.5pt;color:#000}
+  .pack-name::before{content:"";grid-row:span 2;width:10pt;height:10pt;margin-top:2pt;border:1pt solid #000}
+  .pack-name small,.pack-name .qty{color:#333;font-size:9pt}
+  .pack-name .qty{font-size:10.5pt}
+}

@@ -1,6 +1,8 @@
 // materials.js: QED's master material list (#/materials). What events pick
 // their packing list from. Grouped by box / category, in packing order.
 //   - Empty: "Load QED's standard list" (seed.js, from the 2025 to-bring list).
+//   - "Print / PDF": the browser's print window (print, or save as PDF), a clean
+//     black-on-white list with a tick box per item (print rules in app.css).
 //   - Tap an item: edit / remove (with Undo). Changes apply to NEW packing
 //     lists only; events that already have their list keep their copy.
 
@@ -29,7 +31,14 @@ export function render(el) {
     el.innerHTML = `
       <div class="section-head">
         <p class="muted small">${materials.length} items. Changes here apply to new packing lists; an event that already has its list keeps it.</p>
-        <button type="button" class="btn small" data-new>${icon("plus")} Item</button>
+        <div class="btn-row">
+          <button type="button" class="btn small secondary" data-print>${icon("print")} Print / PDF</button>
+          <button type="button" class="btn small" data-new>${icon("plus")} Item</button>
+        </div>
+      </div>
+      <div class="print-head">
+        <h2>QED material list</h2>
+        <p>${materials.length} items · printed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
       </div>
       ${groupByCategory(materials, materials).map(([category, rows]) => `
         <section class="pack-group">
@@ -47,7 +56,10 @@ export function render(el) {
   el.onclick = (e) => {
     const t = e.target.closest("button");
     if (!t) return;
-    if ("seed" in t.dataset) {
+    if ("print" in t.dataset) {
+      // The browser's print window: print it, or "Save as PDF" (iPad: Share > Save to Files).
+      window.print();
+    } else if ("seed" in t.dataset) {
       store.batch(() => STANDARD_MATERIALS.forEach(([category, name, qty, note], i) =>
         store.create("materials", { category, name, default_qty: qty, note, position: (i + 1) * 100 })));
       render(el);
