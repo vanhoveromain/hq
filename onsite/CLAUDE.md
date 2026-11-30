@@ -117,7 +117,14 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    definer, anon reads no table; key 64 hex in the "#", unique; enabled + can_tick; archived event = link dead;
    event notes never shared, line notes are). Written + tested on a local Postgres 2026-11-30 (anon tables closed,
    right / wrong / junk key, other account, tick / re-tick / untick, line of another event, view-only, off, key
-   change, archived, cascade). TO RUN in the QED project by Romain
+   change, archived, cascade). RUN in the QED project by Romain 2026-11-30
+   6.2 "Share" button on the event page (views/shareLink.js; storage.js getShareLink / createShareLink /
+   updateShareLink / shareUrl): online only, not in the offline copy (the key must be in the database first).
+   No link -> explanation + "Create link" (key made by the database). Link -> address (this site + #k=<key>, so a
+   preview link opens the preview) + Copy (clipboard, else selects the text), "Link on", "Crew can tick" (off = view
+   only), Save; "New link" (two clicks; new 64-hex key from crypto.getRandomValues, the old link stops). Offline =
+   toast "needs a connection". sw.js VERSION onsite-v6 (+ shareLink.js). Tested in Chromium with a stand-in database
+   (create, copy, view only, reopen, new key, off, offline, phone 375 px)
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

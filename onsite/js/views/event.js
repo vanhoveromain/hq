@@ -1,4 +1,4 @@
-// event.js: one event. Header (name, dates, venue, Edit) and two tabs:
+// event.js: one event. Header (name, dates, venue, Share, Edit) and two tabs:
 //   #/event/<id>/ros/<day id>  Run of show (views/ros.js)
 //   #/event/<id>/pack   Packing list (views/packing.js)
 
@@ -7,6 +7,7 @@ import { escapeHtml, icon } from "../utils/html.js";
 import { formatRange } from "../utils/dates.js";
 import { eventSpan, orderedDays } from "../rules.js";
 import { openEventForm } from "./eventForm.js";
+import { openShareLink } from "./shareLink.js";
 import { showToast } from "../utils/toast.js";
 import * as packing from "./packing.js";
 import * as ros from "./ros.js";
@@ -28,7 +29,10 @@ export function render(el, { params }) {
       <a class="back" href="#/events">${icon("back")} Events</a>
       <div class="event-title-row">
         <h1 class="event-title">${escapeHtml(event.name)}</h1>
-        <button type="button" class="btn secondary small" id="edit-event">${icon("pencil")} Edit</button>
+        <div class="btn-row">
+          <button type="button" class="btn secondary small" id="share-event">${icon("link")} Share</button>
+          <button type="button" class="btn secondary small" id="edit-event">${icon("pencil")} Edit</button>
+        </div>
       </div>
       <p class="muted event-meta">${escapeHtml([formatRange(span.start, span.end), event.venue, event.address].filter(Boolean).join(" · "))}</p>
       ${event.notes ? `<p class="event-notes">${escapeHtml(event.notes)}</p>` : ""}
@@ -46,6 +50,8 @@ export function render(el, { params }) {
   } else {
     ros.render(body, event, params[2]);
   }
+
+  el.querySelector("#share-event").addEventListener("click", () => openShareLink(event));
 
   el.querySelector("#edit-event").addEventListener("click", () => {
     openEventForm({

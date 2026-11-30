@@ -428,3 +428,60 @@ export async function importProgramme(url) {
   if (!response.ok) throw new Error(body.error || `Import failed (${response.status}).`);
   return body;
 }
+
+
+// ---------------------------------------------------------------------
+// Share link per event (table onsite_event_links, migration 20261130000001)
+// ---------------------------------------------------------------------
+// Not in the offline copy: a link only works once its key is in the
+// database, so creating / changing it needs a connection (and says so).
+// The crew opens it without a login (views/shared.js, step 3).
+
+const LINK_COLS = "event_id, key, enabled, can_tick, updated_at";
+
+// The event's link, or null if it has none yet.
+export async function getShareLink(eventId) {
+  needOnline();
+  const { data, error } = await db.from("onsite_event_links").select(LINK_COLS).eq("event_id", eventId).maybeSingle();
+  if (error) throw friendly(error);
+  return data;
+}
+
+// New link (key made by the database), crew may tick by default.
+export async function createShareLink(eventId) {
+  needOnline();
+  const { data, error } = await db.from("onsite_event_links").insert({ event_id: eventId }).select(LINK_COLS).single();
+  if (error) throw friendly(error);
+  return data;
+}
+
+// changes: { enabled?, can_tick?, newKey?: true } — newKey = the old link
+// stops working at once.
+export async function updateShareLink(eventId, changes) {
+  needOnline();
+  const row = {};
+  if ("enabled" in changes) row.enabled = Boolean(changes.enabled);
+  if ("can_tick" in changes) row.can_tick = Boolean(changes.can_tick);
+  if (changes.newKey) row.key = randomKey();
+  const { data, error } = await db.from("onsite_event_links").update(row).eq("event_id", eventId).select(LINK_COLS).single();
+  if (error) throw friendly(error);
+  return data;
+}
+
+// The address the crew opens (this site, so a preview link opens the preview).
+export function shareUrl(key) {
+  return `${location.origin}${location.pathname}#k=${key}`;
+}
+
+// 64 hex characters from the browser's secure random generator.
+function randomKey() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function needOnline() {
+  if (navigator.onLine === false) throw new Error("The share link needs a connection.");
+}
+function friendly(error) {
+  if (isNetworkError(error)) return new Error("No connection to the database. Try again.");
+  return new Error(error.message || String(error));
+}
