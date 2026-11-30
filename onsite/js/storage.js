@@ -30,11 +30,13 @@ export const TABLES = {
   ros:       { table: "onsite_ros_items",  cols: ["event_id", "day_id", "kind", "start_time", "end_time", "title", "owner", "room", "notes", "position", "done_at", "speakers", "moderators"] },
   materials: { table: "onsite_materials",  cols: ["name", "category", "default_qty", "note", "position", "archived_at"] },
   pack:      { table: "onsite_pack_items", cols: ["event_id", "material_id", "name", "category", "qty", "note", "position", "packed_at", "returned_at"] },
+  // AV run of show (migration 20261130000002): the AV tab.
+  av:        { table: "onsite_av_items",   cols: ["event_id", "day_id", "kind", "start_time", "end_time", "code", "title", "on_stage", "in_room", "online", "people", "notes", "position", "done_at"] },
 };
 const KINDS = Object.keys(TABLES);
 
 // Children removed with their parent (the database does the same: cascade).
-const CHILDREN = { events: [["days", "event_id"], ["ros", "event_id"], ["pack", "event_id"]], days: [["ros", "day_id"]] };
+const CHILDREN = { events: [["days", "event_id"], ["ros", "event_id"], ["pack", "event_id"], ["av", "event_id"]], days: [["ros", "day_id"], ["av", "day_id"]] };
 
 
 // ---------------------------------------------------------------------

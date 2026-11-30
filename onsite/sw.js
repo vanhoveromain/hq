@@ -11,7 +11,7 @@
 //
 // Change VERSION when the list of files below changes.
 
-const VERSION = "onsite-v7";
+const VERSION = "onsite-v8";
 const SHELL = [
   "./",
   "index.html",
@@ -36,6 +36,7 @@ const SHELL = [
   "js/views/eventForm.js",
   "js/views/packing.js",
   "js/views/ros.js",
+  "js/views/av.js",
   "js/views/importProgramme.js",
   "js/views/materials.js",
   "js/views/unlock.js",

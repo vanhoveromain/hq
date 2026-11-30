@@ -215,3 +215,147 @@ export function stageState(lines, now) {
   }
   return { onStage, waiting };
 }
+
+
+// ---------------------------------------------------------------------
+// AV run of show (tab "AV run of show", views/av.js)
+// ---------------------------------------------------------------------
+//
+// Pasted text -> AV lines (Romain, 2026-11-30). One line per item:
+//
+//   Day 2026-12-01                                   which event day (by date)
+//   09:20-10:05 | P1 · Panel | MiCA is here! | 5 | 5 | 0
+//                 code         title           on stage · in room · online
+//   - MOD Robert Kopitsch | BC4EU                    moderator
+//   - Astrid Cousin | DG FISMA                       speaker
+//   - ONLINE Richard Gabbert | SEC                   speaker joining online
+//   > Any note for the AV team                       note on the item above
+//   10:30-10:45 | Break                              one field = break (no tick)
+//   # comment                                        ignored
+//
+// Lines before any "Day" line go to the day you're on. Returns
+// { days: [{ date, items }], errors: ["Line 12: …"] }.
+const AV_TIME = String.raw`(\d{1,2}[:.hH]\d{2})`;
+const AV_ITEM_RE = new RegExp(String.raw`^${AV_TIME}(?:\s*(?:-|–|—|to)\s*${AV_TIME})?\s*\|(.*)$`);
+export function parseAvText(text) {
+  const days = [];
+  const errors = [];
+  let day = null;
+  let last = null;
+  const dayFor = (date) => {
+    let d = days.find((x) => x.date === date);
+    if (!d) days.push(d = { date, items: [] });
+    return d;
+  };
+  String(text || "").split(/\r?\n/).forEach((raw, i) => {
+    const row = raw.trim();
+    const n = i + 1;
+    if (!row || row.startsWith("#")) return;
+    const dm = row.match(/^day\s+(\d{4}-\d{2}-\d{2})\b/i);
+    if (dm) { day = dayFor(dm[1]); last = null; return; }
+    const im = row.match(AV_ITEM_RE);
+    if (im) {
+      const start = toTime(im[1]);
+      const end = im[2] ? toTime(im[2]) : null;
+      const f = im[3].split("|").map((x) => x.trim());
+      if (!start || (im[2] && !end)) { errors.push(`Line ${n}: the time isn't valid.`); return; }
+      let item;
+      if (f.length === 1) {
+        if (!f[0]) { errors.push(`Line ${n}: no title.`); return; }
+        item = { kind: "break", start, end, code: null, title: f[0].slice(0, 300), on_stage: null, in_room: null, online: null, people: [], notes: null };
+      } else {
+        const [code, title, ...counts] = f;
+        if (!title) { errors.push(`Line ${n}: no title (code | title | on stage | in room | online).`); return; }
+        const num = (v) => (v && /^\d{1,2}$/.test(v) ? Number(v) : null);
+        item = { kind: "session", start, end, code: code ? code.slice(0, 100) : null, title: title.slice(0, 300),
+          on_stage: num(counts[0]), in_room: num(counts[1]), online: num(counts[2]), people: [], notes: null };
+      }
+      (day || dayFor(null)).items.push(item);
+      last = item;
+      return;
+    }
+    const pm = row.match(/^-\s*(.+)$/);
+    if (pm) {
+      if (!last || last.kind !== "session") { errors.push(`Line ${n}: a person needs a session line above it.`); return; }
+      const person = parsePerson(pm[1]);
+      if (!person) { errors.push(`Line ${n}: no name.`); return; }
+      if (last.people.length >= 30) { errors.push(`Line ${n}: 30 people at most per session.`); return; }
+      last.people.push(person);
+      return;
+    }
+    const nm = row.match(/^>\s*(.*)$/);
+    if (nm) {
+      if (!last) { errors.push(`Line ${n}: a note needs a line above it.`); return; }
+      last.notes = ((last.notes ? last.notes + "\n" : "") + nm[1]).slice(0, 2000);
+      return;
+    }
+    errors.push(`Line ${n} not understood: “${row.slice(0, 50)}”`);
+  });
+  return { days, errors };
+}
+
+// "MOD ONLINE Name | Organisation" -> { name, org, role, online }
+function parsePerson(text) {
+  let rest = text.trim();
+  let role = "speaker";
+  let online = false;
+  for (;;) {
+    const m = rest.match(/^(MODERATOR|MOD|ONLINE)\b[:\s]*/i);
+    if (!m) break;
+    if (m[1].toUpperCase() === "ONLINE") online = true; else role = "moderator";
+    rest = rest.slice(m[0].length);
+  }
+  const [name, ...org] = rest.split("|").map((x) => x.trim());
+  if (!name) return null;
+  return { name: name.slice(0, 120), org: org.join(" | ").slice(0, 200) || null, role, online };
+}
+
+// The people of an AV line back to text (edit form), same format.
+export function avPeopleText(people) {
+  return (people || []).map((p) =>
+    `- ${p.role === "moderator" ? "MOD " : ""}${p.online ? "ONLINE " : ""}${p.name}${p.org ? ` | ${p.org}` : ""}`).join("\n");
+}
+export function parseAvPeople(text) {
+  const people = [];
+  const errors = [];
+  String(text || "").split(/\r?\n/).forEach((raw, i) => {
+    const row = raw.trim().replace(/^-\s*/, "");
+    if (!row) return;
+    const p = parsePerson(row);
+    if (p) people.push(p); else errors.push(`People, line ${i + 1}: no name.`);
+  });
+  if (people.length > 30) errors.push("30 people at most per session.");
+  return { people, errors };
+}
+
+// "4 · incl. moderator · 2 in room + 2 online" pieces for the stage column.
+export function avStage(line) {
+  const people = line.people || [];
+  const hasMod = people.some((p) => p.role === "moderator");
+  const total = Number.isInteger(line.on_stage) ? line.on_stage : people.length || null;
+  const online = Number.isInteger(line.online) ? line.online : people.filter((p) => p.online).length;
+  const inRoom = Number.isInteger(line.in_room) ? line.in_room : (total != null ? total - online : null);
+  return {
+    total,
+    mod: people.length ? (hasMod ? "incl. moderator" : "no moderator") : "",
+    where: inRoom == null ? "" : online ? `${inRoom} in room + ${online} online` : `${inRoom} in room`,
+  };
+}
+
+// AV lines in order: time, then position.
+export function sortAv(lines) {
+  return [...lines].sort((a, b) =>
+    hhmm(a.start_time).localeCompare(hhmm(b.start_time)) || (a.position ?? 0) - (b.position ?? 0));
+}
+
+// On the day: the session on stage = the first unticked session that has
+// started (a late one stays until ticked, like the run of show); next = the
+// first unticked session after it. overBy = minutes past its end.
+export function avNow(lines, now) {
+  const sessions = sortAv(lines).filter((l) => l.kind === "session" && !l.done_at);
+  const started = sessions.filter((l) => hhmm(l.start_time) <= now);
+  const current = started[0] || null;
+  const next = sessions.find((l) => l !== current && (!current || hhmm(l.start_time) >= hhmm(current.start_time))) || null;
+  const end = current && current.end_time ? hhmm(current.end_time) : null;
+  return { current, next, overBy: end && end < now ? minutesBetween(end, now) : 0 };
+}

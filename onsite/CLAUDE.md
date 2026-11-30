@@ -147,7 +147,20 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    never committed) · 3 live. Names + organisation + online, no photos (Romain 2026-11-30).
    7.1 Migration 20261130000002 (add-only: onsite_av_items: day, kind session / break, start / end, code, title,
    on_stage / in_room / online, people jsonb [{name, org, role, online}] max 30, notes, position, done_at; RLS like
-   the other onsite_* tables; not in the crew share link). Tested on a local Postgres 2026-11-30. TO RUN by Romain
+   the other onsite_* tables; not in the crew share link). Tested on a local Postgres 2026-11-30. RUN by Romain 2026-11-30
+   7.2 Tab "AV run of show" (views/av.js, #/event/<id>/av/<day id>; storage TABLES.av + cascades): day tabs (today,
+   else the next day with AV lines); summary "n/N sessions finished" + "Online · n remote speakers: name (time · code)";
+   one row per item like the AV PDF: time · code (green caps) + title · on stage (big number, incl. / no moderator,
+   n in room + n online; avStage) · people (moderator first, MODERATOR tag, ONLINE in blue boxes, --av-online tokens
+   in app.css) · tick (session finished, Undo). Breaks = amber bands, no tick. On the day: avNow = first unticked
+   started session "On stage" (+ "n min over"), next one "Next"; refresh 30 s. Tap = edit (times, day, code, title,
+   counts, people as text, notes) / delete (Undo). "Import": text format parseAvText (rules.js: "Day YYYY-MM-DD",
+   "09:20-10:05 | code | title | on stage | in room | online", "- MOD / ONLINE Name | Org", "> note", one field =
+   break), live preview per day, errors with line numbers, "Replace the AV lines already on those days" (default on),
+   Undo restores. sw.js onsite-v8 (+ av.js). BC4EU text prepared from the PDF in the session scratchpad (never
+   committed): 14 sessions + 5 breaks per day, 5 / 3 online, counts = names. Tested in Chromium with the stand-in
+   database (import, tick, edit, re-import + Undo, live on stage / over / next, errors, run of show untouched,
+   phone 390 px dark)
 5. After the event: templates, link to QED HQ projects
 
 ## Test address
