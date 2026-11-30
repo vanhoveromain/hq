@@ -138,6 +138,9 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    notes / packing list / other event shown, tick + Undo saved, finishing a session moves Now on, owner tick shows
    after refresh, day tabs keep the key, no-connection tick put back, dropped connection shows the last copy,
    view only, link off, wrong key, phone 375 px + Live view, owner app unchanged
+   LIVE 2026-11-30: pushed to main at Romain's request (fast-forward to 0e89e05) WITHOUT a preview test: the
+   preview domain still followed an older branch (served onsite-v5, no Print button). To test on the preview later:
+   Vercel onsite -> Settings -> Domains -> onsite-preview.ownhq.app -> Git Branch = the working branch
 5. After the event: templates, link to QED HQ projects
 
 ## Test address
