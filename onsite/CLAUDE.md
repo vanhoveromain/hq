@@ -106,6 +106,10 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    Save as PDF; iPad: Share > Save to Files). @media print in app.css: no app chrome, black on white, title +
    item count + date, a tick box per item, boxes may split across pages (heading kept with its first item).
    Tested in Chromium (PDF of the standard list: 3 A4 pages)
+   Same button on an event's Packing list tab (Romain, 2026-11-30): prints the whole list (filter set back to All),
+   event name / dates / venue on top, "Packing list" + packed n/N + back n/N + date, Packed + Back box per item
+   (ticks already made printed as ✓). Print .tick: min-height:0 (".back" is also the back link's class, 36 px).
+   Tested in Chromium (fake event, 47 items, some ticked: 3 A4 pages)
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

@@ -7,6 +7,8 @@
 //   - Add: from the master material list (pick several), or one item typed for
 //     this event (optionally also added to the master list).
 //   - Tap an item's name: edit / delete (with Undo).
+//   - "Print / PDF": the browser's print window, the whole list (filter set
+//     back to All) with Packed + Back boxes, ticks already made shown.
 //
 // An event's items are copies: changing the master list later doesn't change
 // an event that already has its list, and the other way round.
@@ -56,9 +58,14 @@ export function render(el, event) {
           `<button type="button" class="chip${filter === v ? " active" : ""}" data-filter="${v}">${escapeHtml(l)}</button>`).join("")}
       </div>
       <div class="btn-row">
+        <button type="button" class="btn secondary small" data-print>${icon("print")} Print / PDF</button>
         <button type="button" class="btn secondary small" data-pick>${icon("plus")} From material list</button>
         <button type="button" class="btn secondary small" data-new>${icon("plus")} Item</button>
       </div>
+    </div>
+    <div class="print-head">
+      <h2>Packing list</h2>
+      <p>${items.length} items · packed ${packed} / ${items.length} · back ${back} / ${items.length} · printed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
     </div>
     ${groups.length ? groups.map(([category, rows]) => `
       <section class="pack-group">
@@ -88,6 +95,12 @@ function wire(el, event, items, materials) {
   el.onclick = (e) => {
     const t = e.target.closest("button");
     if (!t) return;
+    if ("print" in t.dataset) {
+      // Always the whole list on paper, whatever filter is on screen.
+      if (filter !== "all") { filter = "all"; render(el, event); }
+      window.print();
+      return;
+    }
     if (t.dataset.filter) { filter = t.dataset.filter; render(el, event); return; }
     if (t.dataset.tick) {
       const item = store.get("pack", t.dataset.tick);
