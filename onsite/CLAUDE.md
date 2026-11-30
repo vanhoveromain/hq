@@ -161,6 +161,11 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    committed): 14 sessions + 5 breaks per day, 5 / 3 online, counts = names. Tested in Chromium with the stand-in
    database (import, tick, edit, re-import + Undo, live on stage / over / next, errors, run of show untouched,
    phone 390 px dark)
+   LIVE 2026-11-30: pushed to main at Romain's request (01d6bde, onsite-v8); BC4EU text imported by Romain, works.
+   7.3 NEXT (Romain 2026-11-30: "it needs to be easier to import the programme"): "Import from PDF / link" on the
+   AV tab, like 4c but with people: upload the AV PDF (or paste a link) -> api reads it with Claude -> review screen
+   -> import. The AV PDF is ~4.3 MB (photos): over Vercel's 4.5 MB body once base64'd, so the browser extracts the
+   text (pdf.js) or renders small page images first and sends those. Same upload option for the Run of show import.
 5. After the event: templates, link to QED HQ projects
 
 ## Test address
