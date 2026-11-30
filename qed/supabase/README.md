@@ -36,6 +36,7 @@ One database serves local testing and the live app, so every migration is flagge
 | `onsite_ros_items` | Onsite HQ: run of show; `programme` lines (no tick) and `task` lines (`done_at`) |
 | `onsite_materials` | Onsite HQ: QED's master material list |
 | `onsite_pack_items` | Onsite HQ: an event's packing list (`packed_at`, `returned_at`) |
+| `onsite_av_items` | Onsite HQ: an event's AV run of show (sessions, people on stage / online, moderator + speakers, tick) |
 | `onsite_event_links` | Onsite HQ: an event's secret share link (key, on/off, crew may tick) |
 | `staff_docs` | Staff HQ (staff.ownhq.app, same database): the staff schedule, one row per document (`config/main`, `events/<id>`, `notes/<date>`) |
 | `staff_editors` | Staff HQ: who may change the schedule (Romain) |

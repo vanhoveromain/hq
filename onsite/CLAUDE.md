@@ -142,6 +142,12 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    preview domain still followed an older branch (served onsite-v5, no Print button). To test on the preview later:
    Vercel onsite -> Settings -> Domains -> onsite-preview.ownhq.app -> Git Branch = the working branch
    Tested live by Romain 2026-11-30: BC4EU link opens without login, ticks sync both ways
+7. AV run of show tab (Romain, 2026-11-30: "one tab for run of show, one for the material, one for AV run of show",
+   from his AV PDF; tick per session). Plan: 1 database · 2 tab + paste import (BC4EU data prepared from the PDF,
+   never committed) · 3 live. Names + organisation + online, no photos (Romain 2026-11-30).
+   7.1 Migration 20261130000002 (add-only: onsite_av_items: day, kind session / break, start / end, code, title,
+   on_stage / in_room / online, people jsonb [{name, org, role, online}] max 30, notes, position, done_at; RLS like
+   the other onsite_* tables; not in the crew share link). Tested on a local Postgres 2026-11-30. TO RUN by Romain
 5. After the event: templates, link to QED HQ projects
 
 ## Test address
