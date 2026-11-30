@@ -141,6 +141,7 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    LIVE 2026-11-30: pushed to main at Romain's request (fast-forward to 0e89e05) WITHOUT a preview test: the
    preview domain still followed an older branch (served onsite-v5, no Print button). To test on the preview later:
    Vercel onsite -> Settings -> Domains -> onsite-preview.ownhq.app -> Git Branch = the working branch
+   Tested live by Romain 2026-11-30: BC4EU link opens without login, ticks sync both ways
 5. After the event: templates, link to QED HQ projects
 
 ## Test address
