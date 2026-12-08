@@ -38,6 +38,7 @@ One database serves local testing and the live app, so every migration is flagge
 | `onsite_pack_items` | Onsite HQ: an event's packing list (`packed_at`, `returned_at`) |
 | `onsite_av_items` | Onsite HQ: an event's AV run of show (sessions, people on stage / online, moderator + speakers, tick) |
 | `onsite_event_links` | Onsite HQ: an event's secret share link (key, on/off, crew may tick) |
+| `qed_claude_access` | Tasks HQ: SHA-256 of Claude's key for tasks delegated to Claude (no app access) |
 | `staff_docs` | Staff HQ (staff.ownhq.app, same database): the staff schedule, one row per document (`config/main`, `events/<id>`, `notes/<date>`) |
 | `staff_editors` | Staff HQ: who may change the schedule (Romain) |
 | `staff_link` | Staff HQ: the key of the team's secret link (one row) |

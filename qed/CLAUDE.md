@@ -263,6 +263,19 @@ Coordination Team HQ, archived / passed projects.
    (boolean, default false): the Ongoing column of the Priorities board (To do · Ongoing · Done), board only.
    Migration 20261125000002 (replaces qed_monday_reset only; RUN in the QED project 2026-11-25): Monday also clears ongoing
 
+12. Tasks delegated to Claude = tickets (Romain, 2026-12-08). A task with delegated_to = 'Claude' is picked up by an
+   hourly Claude run (scheduled task), which writes its result on the task and hands it back for review. Plan:
+   1 database · 2 app (Claude in DELEGATES, status + result on the task, "Send back to Claude") · 3 key + network +
+   scheduled task (Outlook drafts, Dropbox, QED Hub) · 4 test with a dummy task.
+   12.1 Migration 20261208000001 (qed_tasks.claude_status queued / working / needs_review / blocked, claude_result,
+   claude_updated_at; trigger: delegating to Claude = queued, to anyone else = status cleared, result kept;
+   qed_claude_access = SHA-256 of Claude's key, no policy; anon functions qed_claude_queue() + qed_claude_update(task,
+   status, result) check the "x-claude-key" header, see only open Claude tasks of the key's account, change only
+   claude_status / claude_result; qed_claude_new_key(email) SQL Editor only; REPLACES qed_monday_reset: skips Claude
+   tasks). Written + tested on a local Postgres 2026-12-08 (no / wrong / disabled key, other account, task not
+   delegated, done task, bad status, anon table + key-function access closed, plain key never stored, requeue keeps
+   previous result, Monday reset, reassign). NOT RUN yet
+
 ## Test address (since 2026-11-08)
 - Romain can't run serve.py easily: Vercel publishes the working branch at https://qed-preview.ownhq.app (qed
   project) and https://hq-preview.ownhq.app (hq-home project), both domains assigned to the branch, previews not
