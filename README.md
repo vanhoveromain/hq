@@ -11,9 +11,10 @@ One Vercel project per app, all from this repo (Settings → Build and Deploymen
 | `qed.ownhq.app` | `qed/` | Tasks HQ (was "QED HQ" until 2026-11-27; code, folder, hq_access id and Supabase keep the name `qed`): work planner (projects, tasks, sales) behind the HQ login, data in its own Supabase project (EU), see `qed/CLAUDE.md`; + onboarding plan (`qed/onboarding/<code>/`: public, no login, hard-to-guess address) |
 | `onsite.ownhq.app` | `onsite/` | Onsite HQ: run of show + packing list for QED events on site (iPad, works offline), same login, data in the QED Supabase project (tables `onsite_*`), see `onsite/CLAUDE.md` |
 | `staff.ownhq.app` | `staff/` | Staff HQ: QED staff schedule (who works on which event). Romain edits (hq login); the team views through a secret link without a login. Data in the QED Supabase project (`staff_*`), see `staff/CLAUDE.md` |
+| `studio.ownhq.app` | `studio/` | Rental listing for the furnished studio (Avenue des Nerviens, Etterbeek): one static public page, no login. The visit request form posts to Web3Forms (key in `studio/index.html`, public by design), which emails each request to Romain |
 | `poulette.ownhq.app` | `poulette/` | PouletteHQ: newborn tracker for Rom + Léa (French UI), data in the shared `own-hq` Supabase project (tables `poulette_*`), see `poulette/CLAUDE.md` |
 
-Build only when the app's own folder changed: `qed/vercel.json`, `hq-home/vercel.json`, `poulette/vercel.json` and `onsite/vercel.json` set
+Build only when the app's own folder changed: `qed/vercel.json`, `hq-home/vercel.json`, `poulette/vercel.json`, `onsite/vercel.json` and `studio/vercel.json` set
 `"ignoreCommand": "git diff HEAD^ HEAD --quiet -- ."` (runs in the project root; exit 0 = skip). Every push used to
 rebuild every project on every branch and hit Vercel's daily build limit (2026-11-15). Note: only the LAST commit of a
 push is checked, so a push whose last commit doesn't touch the folder is skipped (redeploy by hand if needed).
