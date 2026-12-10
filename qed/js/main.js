@@ -19,6 +19,7 @@ import { openSearch } from "./views/search.js";
 import { wireShortcuts } from "./utils/keys.js";
 import { openCapture } from "./views/capture.js";
 import { wireColumnResize } from "./utils/colResize.js";
+import { enterScreen, restoreScroll } from "./utils/backNav.js";
 
 // The shared HQ switcher in the top bar (served by ownhq.app; localhost:
 // serve.py's /_hq/). Loaded on the side: if it fails, "Tasks HQ" stays a link.
@@ -46,6 +47,8 @@ const navLinks = document.querySelectorAll("[data-route]");
 let currentUser = null;
 let current = null; // the screen on show
 let locked = true;
+let currentName = null; // the route on show (for the back link's name)
+let currentParams = [];
 
 function currentRoute() {
   const [name, ...params] = window.location.hash.replace(/^#\/?/, "").split("/");
@@ -85,6 +88,9 @@ function render() {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  // Back link (2026-12-10): remember where you were and how far down; a screen
+  // you come back to gets its scroll back, a new one starts at the top.
+  const scrollBack = enterScreen(screenLabel());
   window.scrollTo(0, 0);
   // Leaving a screen: let it clean up (Focus mode stops its timer).
   if (current && current.view.leave) current.view.leave();
@@ -95,8 +101,22 @@ function render() {
   // Full screen width on a laptop on every screen that lists tasks (Romain,
   // 2026-11-15: planner + Priorities; 2026-11-25: project page + routines too).
   document.body.classList.toggle("is-wide", ["planner", "priorities", "project", "routine"].includes(name));
-  routes[name].view.render(viewEl, { user: currentUser, params });
+  currentName = name;
+  currentParams = params;
+  const drawn = routes[name].view.render(viewEl, { user: currentUser, params });
+  if (scrollBack != null) Promise.resolve(drawn).then(() => restoreScroll(scrollBack));
   refreshMiniTimer();
+}
+
+// The name of the screen on show, for the next screen's back link.
+function screenLabel() {
+  if (!current) return null;
+  const title = titleEl.textContent.trim();
+  if (title) return title;
+  if (currentName === "project") return viewEl.querySelector(".project-name")?.textContent.trim() || "Project";
+  if (currentName === "focus") return "Focus";
+  if (currentName === "routine") return currentParams[0] === "close" ? "Close the day" : "Plan my day";
+  return null;
 }
 
 // Safety net for the nightly rollover, every time the app opens (or unlocks).

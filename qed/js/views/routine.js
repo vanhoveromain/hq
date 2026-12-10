@@ -162,7 +162,7 @@ export async function render(el, { params = [] } = {}) {
   if (!stepNo || !running || running.kind !== kind) {
     running = { kind, stepIds: routine.steps.filter((s) => s.always || s.tasks(x).length).map((s) => s.id) };
     if (!stepNo) {
-      history.replaceState(null, "", `#/routine/${kind}/1`);
+      history.replaceState(history.state, "", `#/routine/${kind}/1`); // keeps the back-link key
     }
   }
   const steps = running.stepIds.map((id) => routine.steps.find((s) => s.id === id));

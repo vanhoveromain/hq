@@ -15,6 +15,7 @@ import { formatRange, brusselsToday, friendlyDay } from "../utils/dates.js";
 import { renderMarkdown } from "../utils/markdown.js";
 import { rememberOpened } from "./search.js";
 import { showToast } from "../utils/toast.js";
+import { backLinkHtml } from "../utils/backNav.js";
 
 // Remembered while the app is open: is the Done list unfolded?
 let showDone = false;
@@ -59,7 +60,7 @@ export async function render(el, { params }) {
   document.title = `${project.name} · Tasks HQ`;
   rememberOpened({ kind: "project", id: project.id, label: project.name, sub: isSales ? "Lead" : projectStatusLabel(project) });
   el.innerHTML = `
-    <a class="back" href="${backHref}">${icon("back")} ${isSales ? "Sales" : "Projects"}</a>
+    ${backLinkHtml(backHref, isSales ? "Sales" : "Projects")}
     <header class="project-head">
       <div>
         <h1 class="project-name">${escapeHtml(project.name)}</h1>

@@ -217,6 +217,7 @@ a.card{text-decoration:none}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:-8px 0 8px -6px;padding:0 6px;font-size:14px;font-weight:500;text-decoration:none;border-radius:var(--hq-radius-sm)}
 .back:hover{background:var(--hq-subtle)}
 .back svg{width:18px;height:18px}
+.back span{max-width:min(420px,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .project-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 24px;margin:0 0 28px}
 .project-name{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
 @media (min-width:640px){.project-name{font-size:28px}}

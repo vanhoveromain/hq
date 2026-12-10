@@ -19,6 +19,7 @@ import { openProjectPanel } from "./projectPanel.js";
 import { canPopOut, popOut } from "./miniTimer.js";
 import * as Timer from "../utils/focusTimer.js";
 import { showToast } from "../utils/toast.js";
+import { backLinkHtml } from "../utils/backNav.js";
 import { escapeHtml, icon, errorHtml } from "../utils/html.js";
 
 const PRESETS = [25, 50, 90];
@@ -57,7 +58,7 @@ export async function render(el, { params }) {
   el.innerHTML = `
     <div class="focus">
       <div class="focus-top">
-        <a class="back" href="#/priorities">${icon("back")} Priorities</a>
+        ${backLinkHtml("#/priorities", "Priorities")}
         <button type="button" class="btn secondary small" id="open-sheet">${icon("more")} Details</button>
       </div>
       <p class="focus-project">${project

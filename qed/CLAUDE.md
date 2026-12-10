@@ -262,6 +262,14 @@ Coordination Team HQ, archived / passed projects.
    "everything reset"); due date, project, notes kept; rollover unchanged. Same migration adds qed_tasks.ongoing
    (boolean, default false): the Ongoing column of the Priorities board (To do · Ongoing · Done), board only.
    Migration 20261125000002 (replaces qed_monday_reset only; RUN in the QED project 2026-11-25): Monday also clears ongoing
+7x. Back link to where you were (Romain, 2026-12-10; js/utils/backNav.js): the back link on the project page and in
+   Focus mode goes to the exact screen you came from (same tab / board / week, same scroll), named after it
+   ("‹ Priorities of the day", "‹ <project name>"). main.js calls enterScreen() before each screen: every history entry
+   gets history.state.qedKey + qedFrom (address + name of the screen you left); scroll kept per key in sessionStorage
+   (qedhq.scroll); history.scrollRestoration = manual, restoreScroll() once the screen is drawn (retries until the page
+   is long enough, stops if you scroll). The link = history.back() (no extra history entries; the browser's Back button
+   gets the scroll back too). Opened directly (no "from"): fixed target as before (Projects / Sales / Priorities).
+   Code that replaces the address must keep history.state (routine.js does)
 
 ## Test address (since 2026-11-08)
 - Romain can't run serve.py easily: Vercel publishes the working branch at https://qed-preview.ownhq.app (qed
