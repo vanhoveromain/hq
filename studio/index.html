@@ -14,6 +14,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FAFAF9">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
+<link rel="alternate" hreflang="en" href="https://studio.ownhq.app/">
+<link rel="alternate" hreflang="fr" href="https://studio.ownhq.app/fr/">
 <style>
   @font-face {
     font-family: "Geist Sans";
@@ -37,6 +41,12 @@
 
   /* Hero */
   .hero { position: relative; }
+  .lang {
+    position: absolute; top: 16px; right: 16px; z-index: 2; display: flex; gap: 2px;
+    background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px; font-size: 14px; font-weight: 600;
+  }
+  .lang a, .lang span { padding: 5px 11px; border-radius: 999px; text-decoration: none; color: var(--text); }
+  .lang span { background: var(--text); color: #fff; }
   .hero img { width: 100%; height: min(72vh, 620px); object-fit: cover; }
   .hero-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -129,6 +139,7 @@
 <body>
 
 <header class="hero">
+  <nav class="lang" aria-label="Language"><span aria-current="true">EN</span><a href="/fr/" hreflang="fr" lang="fr">FR</a></nav>
   <img src="img/01-living-view.jpg" alt="Living area with a large window and balcony overlooking Brussels" fetchpriority="high">
   <div class="hero-card">
     <p class="eyebrow">For rent · Etterbeek, 1040 Brussels</p>
@@ -172,7 +183,7 @@
     <h2 id="about">The studio</h2>
     <div class="cols">
       <div class="card">
-        <p>Renovated 30 m² furnished studio on the 7th floor (with lift) on Avenue des Nerviens, with a panoramic view over the Cinquantenaire park and the city.</p>
+        <p>Renovated 30 m² furnished studio on the 7th floor (with lift) at Avenue des Nerviens 117, with a panoramic view over the Cinquantenaire park and the city.</p>
         <p>The living space is bright and open, with a sleeping area set apart by a wooden screen, a dining corner and a full wall of built-in storage. The balcony gives you a bit of outdoor space with an open view.</p>
         <p>A few minutes' walk to Merode and Schuman metro stations and the EU institutions.</p>
       </div>
@@ -206,7 +217,7 @@
         <tr><th>Furnished</th><td>Yes, fully</td></tr>
         <tr><th>Energy rating (EPC)</th><td><span class="epc">D</span></td></tr>
         <tr><th>Domiciliation</th><td>Possible</td></tr>
-        <tr><th>Location</th><td>Avenue des Nerviens, 1040 Etterbeek · <a href="https://www.openstreetmap.org/search?query=Avenue%20des%20Nerviens%2C%201040%20Etterbeek" target="_blank" rel="noopener">see on map</a></td></tr>
+        <tr><th>Location</th><td>Avenue des Nerviens 117, 1040 Etterbeek · <a href="https://www.google.com/maps/search/?api=1&query=Avenue%20des%20Nerviens%20117%2C%201040%20Etterbeek" target="_blank" rel="noopener">see on map</a></td></tr>
         <tr><th>Transport</th><td>Merode and Schuman metro stations, a few minutes' walk</td></tr>
       </table>
     </div>
@@ -330,7 +341,7 @@
     delete data.consent;
     const payload = {
       access_key: ACCESS_KEY,
-      subject: "Studio Nerviens – visit request from " + data.name,
+      subject: "Studio Nerviens – visit request (EN) from " + data.name,
       from_name: "Studio Etterbeek page",
       replyto: data.email,
       ...data
