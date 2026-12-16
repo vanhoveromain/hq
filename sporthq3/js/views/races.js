@@ -544,7 +544,11 @@ function setUpResultCard(container, race, found, bests, refresh) {
   });
 
   card.querySelector("#not-run").addEventListener("click", async () => {
-    if (!window.confirm("Mark this race as not run? It moves to the cancelled races (you can change it back with Edit).")) return;
+    if (!(await askConfirm({
+      title: "Mark this race as not run?",
+      message: "It moves to the cancelled races (you can change it back with Edit).",
+      confirmLabel: "Mark as not run",
+    }))) return;
     try {
       await saveRace({ ...race, status: "cancelled" });
       showToast("Marked as not run");
@@ -860,7 +864,12 @@ async function drawRoutine(el, race, refresh) {
 
   const remove = el.querySelector("#remove-routine");
   if (remove) remove.addEventListener("click", async () => {
-    if (!window.confirm("Remove this race's routine sessions from the planner? (Done ones stay.)")) return;
+    if (!(await askConfirm({
+      title: "Remove the race routine?",
+      message: "Its sessions leave the planner (done ones stay).",
+      confirmLabel: "Remove routine",
+      danger: true,
+    }))) return;
     try {
       await removeRaceRoutine(race.id);
       refresh();

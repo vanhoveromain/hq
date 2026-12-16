@@ -17,6 +17,7 @@ import { SPORTS, sportIcon, sportLabel } from "../rules.js?v=202612161718";
 import { sessionName, isCustomSession, isPlainSession } from "./plan.js?v=202612161718";
 import { openSheet } from "./sheet.js?v=202612161718";
 import { showToast } from "./toast.js?v=202612161718";
+import { askConfirm } from "./confirm.js?v=202612161718";
 import { escapeHtml } from "./format.js?v=202612161718";
 
 // What a change touches (and what Undo puts back).
@@ -141,8 +142,12 @@ export async function chooseFromCatalogue(session, { onChange = () => {}, templa
 // A catalogue / custom session -> "just <sport>" again. A custom session's
 // content lives on the session itself, so it's asked first (Undo still works).
 export async function clearSession(session, { onChange = () => {} } = {}) {
-  if (isCustomSession(session)
-    && !window.confirm(`Clear "${sessionName(session)}"? Its exercises and details will be removed (just ${sportLabel(session.sport).toLowerCase()}).`)) {
+  if (isCustomSession(session) && !(await askConfirm({
+    title: `Clear "${sessionName(session)}"?`,
+    message: `Its exercises and details will be removed (just ${sportLabel(session.sport).toLowerCase()}).`,
+    confirmLabel: "Clear session",
+    danger: true,
+  }))) {
     return false;
   }
   await updatePlannedSession(session.id, { template_id: null, session_type: null, title: null, details: null });

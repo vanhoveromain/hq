@@ -262,7 +262,12 @@ function drawBlockForm(container, block, allBlocks, today) {
     // Overlapping another block: warn, but let you save.
     const overlap = allBlocks.find((other) => (!isEdit || other.id !== block.id)
       && other.start_date <= values.end_date && other.end_date >= values.start_date);
-    if (overlap && !window.confirm(`These dates overlap with "${overlap.name}" (${formatDayLabel(overlap.start_date)} → ${formatDayLabel(overlap.end_date)}). Save anyway?`)) return;
+    if (overlap && !(await askConfirm({
+      title: "Dates overlap another block",
+      message: `These dates overlap with "${overlap.name}" (${formatDayLabel(overlap.start_date)} → ${formatDayLabel(overlap.end_date)}).`,
+      confirmLabel: "Save anyway",
+      cancelLabel: "Change the dates",
+    }))) return;
 
     if (isEdit) values.id = block.id;
     const button = form.querySelector('button[type="submit"]');

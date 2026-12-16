@@ -29,6 +29,7 @@ import {
 } from "../utils/changeSession.js?v=202612161718";
 import { setTopbarAction } from "../utils/topbar.js?v=202612161718";
 import { showToast } from "../utils/toast.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { loadWorkout } from "../utils/workout.js?v=202612161718";
 import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612161718";
 import { blockWeek } from "./blocks.js?v=202612161718";
@@ -475,7 +476,12 @@ async function drawWeek(container, monday) {
 
     // Same name (ignoring capitals) = replace that template, after asking.
     const existing = templates.find((t) => t.name.toLowerCase() === name.toLowerCase());
-    if (existing && !window.confirm(`A template called "${existing.name}" already exists. Replace it with this week?`)) return;
+    if (existing && !(await askConfirm({
+      title: `"${existing.name}" already exists`,
+      message: "Replace that template with this week?",
+      confirmLabel: "Replace template",
+      danger: true,
+    }))) return;
 
     // weekday 1 = Monday … 7 = Sunday; keep the order inside each day.
     const items = toSave.map((s, index) => ({
