@@ -1895,3 +1895,29 @@ kbd {
 .shortcut-list > div { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .shortcut-list dt { flex: none; width: 70px; margin: 0; }
 .shortcut-list dd { margin: 0; }
+
+/* ======================================================================
+   Polish round ("I'm not a designer" skill, 2026-12-16). Each block below is
+   one point of the round, so it is easy to find and to undo.
+   ====================================================================== */
+
+/* ---------- P2. Tap targets: at least 44 x 44px ----------
+   These controls LOOK smaller (chips, the "+" of a day, the toast Undo…).
+   An invisible ::before, centred on the control and never smaller than 44px,
+   makes the area you can tap bigger without changing how it looks. */
+.type-chip span, .chip-button, .strip-chip, .pill-button, .brand-link, .small-button,
+.day-add, .plan-play, .plan-log, .week-links a, .plan-tools .link-button,
+.sheet-exercises summary, .warning-chip, .view-switch a, .toast button, .tabbar a {
+  position: relative;
+}
+.type-chip span::before, .chip-button::before, .strip-chip::before, .pill-button::before,
+.brand-link::before, .small-button::before, .day-add::before, .plan-play::before, .plan-log::before,
+.week-links a::before, .plan-tools .link-button::before, .sheet-exercises summary::before,
+.warning-chip::before, .view-switch a::before, .toast button::before, .tabbar a::before {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
+/* "More…" after the type chips and the checkbox rows: plain text, so a taller row is invisible */
+.more-chip { min-height: 44px; padding: 0 8px; cursor: pointer; }
+.checkbox { min-height: 44px; margin-bottom: 4px; cursor: pointer; }
+.checkbox input { cursor: pointer; }
