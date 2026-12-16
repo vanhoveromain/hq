@@ -1080,6 +1080,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
   60% { transform: scale(1.12); box-shadow: 0 0 0 8px var(--tick-halo); }
   100% { transform: scale(1); box-shadow: 0 0 0 6px transparent; }
 }
+/* reduced motion: see the global rule in the polish round (P4) at the end of this file */
 @media (prefers-reduced-motion: reduce) { .tick.just-ticked { animation: none; } .strip-bar span, .bar-track span { transition: none; } }
 
 /* Up next / Done rows */
@@ -1934,3 +1935,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not(:focus-visible) { outline: none; }
 /* on the charcoal workout strip / toast the violet is too dark: the light violet */
 .workout-strip :focus-visible, .workout-bar :focus-visible, .toast :focus-visible { outline-color: var(--strip-accent); }
+
+/* ---------- P4. Reduced motion, everywhere ----------
+   When the phone / laptop is set to "reduce motion" (accessibility setting),
+   nothing slides, pops or lifts: every animation and transition ends at once.
+   (The two smooth scrolls in workout.js and planner.js check the same setting.) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

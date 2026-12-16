@@ -549,7 +549,7 @@ function drawWorkout(container, session, workout, backToPlan) {
       saveWorkout(workout);
       draw();
       tick();
-      exercisesEl.querySelector(".workout-now").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      exercisesEl.querySelector(".workout-now").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
       return;
     }
     if (event.target.closest("[data-finish]")) {

@@ -275,7 +275,7 @@ async function drawWeek(container, monday) {
   // Warnings in the stat strip: tap = scroll to the first warning chip you can see.
   container.querySelector("#strip-warnings").addEventListener("click", () => {
     const chip = [...daysEl.querySelectorAll(".warning-chip:not(.is-muted)")].find((el) => el.offsetParent !== null);
-    if (chip) chip.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (chip) chip.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   });
 
   // After you add / move / swap something: pop up a warning it just created.
