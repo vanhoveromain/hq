@@ -202,8 +202,23 @@ function drawChartCard(card, weighIns, target, refresh) {
   card.onclick = (event) => {
     const remove = event.target.closest("[data-delete]");
     if (remove) {
-      if (!window.confirm("Delete this weigh-in?")) return;
-      deleteWeighIn(remove.dataset.delete).then(refresh, (error) => showToast("Could not delete: " + error.message));
+      // No question (step 40): it goes at once, and the toast's Undo puts it back.
+      const row = weighIns.find((w) => String(w.id) === remove.dataset.delete);
+      deleteWeighIn(remove.dataset.delete).then(() => {
+        refresh();
+        if (!row) return;
+        showToast(`Weigh-in deleted · ${kgText(Number(row.weight_kg))}, ${formatDayLabel(row.weigh_date)}`, {
+          actionLabel: "Undo",
+          onAction: async () => {
+            try {
+              await saveWeighIn({ weigh_date: row.weigh_date, weight_kg: row.weight_kg, notes: row.notes });
+              refresh();
+            } catch (error) {
+              showToast("Could not undo: " + error.message);
+            }
+          },
+        });
+      }, (error) => showToast("Could not delete: " + error.message));
       return;
     }
     const chip = event.target.closest("[data-range]");
@@ -312,10 +327,25 @@ async function drawPersonalBests(card) {
   // onclick (not addEventListener): a redraw replaces it instead of adding a second one.
   card.onclick = async (event) => {
     const button = event.target.closest("[data-delete-pb]");
-    if (!button || !window.confirm("Delete this record?")) return;
+    if (!button) return;
+    // No question (step 40): it goes at once, and the toast's Undo puts it back.
+    const record = manual.find((pb) => String(pb.id) === button.dataset.deletePb);
     try {
       await deletePersonalBest(button.dataset.deletePb);
       drawPersonalBests(card);
+      if (record) showToast(`Record deleted · ${record.label || "PB"} ${formatDuration(record.time_s)}`, {
+        actionLabel: "Undo",
+        onAction: async () => {
+          try {
+            // no id: saved as a new row with the same values
+            const { id, ...values } = record;
+            await savePersonalBest(values);
+            drawPersonalBests(card);
+          } catch (error) {
+            showToast("Could not undo: " + error.message);
+          }
+        },
+      });
     } catch (error) {
       showToast("Could not delete: " + error.message);
     }

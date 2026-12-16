@@ -687,9 +687,22 @@ async function drawWeek(container, monday) {
       if (choice === "choose") await chooseFromCatalogue(session, { onChange: load, templates });
       if (choice === "clear") await clearSession(session, { onChange: load });
       if (choice === "race") window.location.hash = `#/races/${session.race_id}`;
-      if (choice === "delete" && window.confirm("Remove this session from the plan?")) {
+      if (choice === "delete") {
+        // No question (step 40): it goes at once, and the toast's Undo puts it
+        // back (a new row with the same day, place, status, links and notes).
         await releaseWorkoutOf([session.id]);
         await deletePlannedSession(session.id);
+        showToast(`Removed: ${sessionName(session)}`, {
+          actionLabel: "Undo",
+          onAction: async () => {
+            try {
+              await createPlannedSession(session);
+              await load();
+            } catch (error) {
+              showToast("Could not undo: " + error.message);
+            }
+          },
+        });
       }
     } catch (error) {
       showToast("Something went wrong: " + error.message);
