@@ -240,7 +240,7 @@ input {
   color: var(--text);
   margin-bottom: 12px;
 }
-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; } /* a text box always shows where you type */
 /* iPhone Safari draws date boxes at their own width and ignores width: 100%,
    so they stuck out of the card. Drop the built-in look so they obey the width. */
 input[type="date"] {
@@ -1921,3 +1921,16 @@ kbd {
 .more-chip { min-height: 44px; padding: 0 8px; cursor: pointer; }
 .checkbox { min-height: 44px; margin-bottom: 4px; cursor: pointer; }
 .checkbox input { cursor: pointer; }
+
+/* ---------- P3. Keyboard focus: one violet ring everywhere ----------
+   :focus-visible = only when you move with the keyboard (Tab), never after a
+   mouse click or a tap, so the ring never "sticks" on a button you pressed.
+   Text boxes keep their ring on click too (you need to see where you type). */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible,
+.button:focus-visible, .chip-button:focus-visible, .checkbox input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+/* a mouse click on a button / link never draws the browser's own ring */
+a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not(:focus-visible) { outline: none; }
+/* on the charcoal workout strip / toast the violet is too dark: the light violet */
+.workout-strip :focus-visible, .workout-bar :focus-visible, .toast :focus-visible { outline-color: var(--strip-accent); }
