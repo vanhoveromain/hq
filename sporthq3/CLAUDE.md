@@ -125,7 +125,7 @@
 40. "Are you sure?" round (2026-12-16, follow-up of 39): 40a askConfirm / askChoice (the app's own sheet), 40b workout
     questions, 40c deletes (+ Retire / Archive instead), 40d Save anyway / Replace / Not run / Remove routine / Clear
     session, 40e weigh-in, PB record and Remove from plan = Undo toast instead of a question, 40f docs. Built on the
-    draft (one commit each)
+    draft (one commit each), merged to main 2026-12-16 (version 202612161734)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
