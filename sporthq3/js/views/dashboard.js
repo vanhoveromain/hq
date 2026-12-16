@@ -277,7 +277,7 @@ async function drawMissed(el, today) {
         if (result === "form") return;
         if (!result) { button.disabled = false; return; }
       } else {
-        releaseWorkoutOf([session.id]);
+        await releaseWorkoutOf([session.id]);
         await updatePlannedSession(session.id, { status: "cancelled" });
         showToast(`${sessionName(session)} marked skipped`);
       }

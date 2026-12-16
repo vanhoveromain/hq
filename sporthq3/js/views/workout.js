@@ -18,7 +18,8 @@ import {
   loadWorkout, saveWorkout, clearWorkout, newWorkout, readRestSeconds, saveRestSeconds,
   REST_CHOICES, parseRest, ticksDone, ticksTotal, resizeTicks, parseExerciseTime, amountText,
 } from "../utils/workout.js?v=202612161718";
-import { LOG_ANYWAY_HREF } from "../utils/savedWorkout.js?v=202612161718";
+import { LOG_ANYWAY_HREF, confirmDiscard } from "../utils/savedWorkout.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { groupLines, groupOf, inCircuit } from "../utils/circuits.js?v=202612161718";
 
 export async function render(container, { params = [] } = {}) {
@@ -55,7 +56,14 @@ export async function render(container, { params = [] } = {}) {
   // Resume, replace another workout, or start fresh.
   let workout = loadWorkout();
   if (workout && workout.plannedId !== session.id) {
-    if (!window.confirm(`"${workout.name}" is still in progress. Stop it (nothing is saved) and start this one?`)) {
+    const replace = await askConfirm({
+      title: "Another workout is in progress",
+      message: `"${workout.name}" is still in progress. Stop it (nothing is saved) and start this one?`,
+      confirmLabel: "Stop it and start this one",
+      danger: true,
+      cancelLabel: `Back to "${workout.name}"`,
+    });
+    if (!replace) {
       window.location.hash = `#/workout/${workout.plannedId}`;
       return;
     }
@@ -88,8 +96,8 @@ function drawOrphan(container, workout, reason) {
       <a class="button primary" href="${LOG_ANYWAY_HREF}">${icon("square-pen")} Log it anyway</a>
       <button type="button" class="button" id="discard">Discard</button>
     </div></section>`;
-  container.querySelector("#discard").addEventListener("click", () => {
-    if (done && !window.confirm(`Discard "${workout.name}"? ${done === 1 ? "Its 1 ticked set is" : `Its ${done} ticked sets are`} thrown away and nothing is logged.`)) return;
+  container.querySelector("#discard").addEventListener("click", async () => {
+    if (done && !(await confirmDiscard(workout, done))) return;
     clearWorkout();
     window.location.hash = "#/planner";
   });
@@ -635,10 +643,15 @@ function drawWorkout(container, session, workout, backToPlan) {
     drawAwakeChip();
   });
 
-  function finish() {
+  async function finish() {
     const open = ticksTotal(workout) - ticksDone(workout);
     const word = allCircuit() ? "tick" : "set";
-    if (open && !window.confirm(`${open} ${word}${open === 1 ? "" : "s"} not ticked. Finish anyway?`)) return;
+    if (open && !(await askConfirm({
+      title: "Finish anyway?",
+      message: `${open} ${word}${open === 1 ? "" : "s"} not ticked.`,
+      confirmLabel: "Finish workout",
+      cancelLabel: "Keep going",
+    }))) return;
     workout.finishedAt = Date.now();
     workout.durationS = Math.round((workout.finishedAt - workout.startedAt) / 1000);
     workout.rest = null;
@@ -649,8 +662,14 @@ function drawWorkout(container, session, workout, backToPlan) {
   }
   finishButton.addEventListener("click", finish);
 
-  container.querySelector("#abandon").addEventListener("click", () => {
-    if (!window.confirm("Stop this workout? Your ticks are thrown away and nothing is logged.")) return;
+  container.querySelector("#abandon").addEventListener("click", async () => {
+    if (!(await askConfirm({
+      title: "Stop this workout?",
+      message: "Your ticks are thrown away and nothing is logged.",
+      confirmLabel: "Stop workout",
+      danger: true,
+      cancelLabel: "Keep going",
+    }))) return;
     clearWorkout();
     releaseWakeLock();
     window.location.hash = backToPlan;

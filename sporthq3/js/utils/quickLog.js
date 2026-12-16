@@ -44,7 +44,7 @@ export async function doneInOneTap(session, { onChange = () => {} } = {}) {
   if (candidates.length) {
     const activity = candidates.length === 1 ? candidates[0] : await pickActivity(candidates);
     if (!activity) return null;
-    releaseWorkoutOf([session.id]); // a workout started on this session is no longer needed (asks if sets are ticked)
+    await releaseWorkoutOf([session.id]); // a workout started on this session is no longer needed (asks if sets are ticked)
     await completeSession(session, activity.id);
     showToast(`${sessionName(session)} linked to what you logged`, {
       actionLabel: "Undo",
@@ -79,7 +79,7 @@ export async function doneInOneTap(session, { onChange = () => {} } = {}) {
     shoe_id: fields.includes("shoe") ? await shoeFor(session.session_type) : null,
   };
   const saved = await saveActivity(activity, null);
-  releaseWorkoutOf([session.id]);
+  await releaseWorkoutOf([session.id]);
   await completeSession(session, saved.id);
   showToast(`Logged: ${sessionName(session)} · ${formatDuration(duration)}`, {
     actionLabel: "Undo",

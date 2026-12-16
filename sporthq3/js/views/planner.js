@@ -517,7 +517,7 @@ async function drawWeek(container, monday) {
   }
   async function clearWeekForReplace() {
     const removed = sessions.filter(isReplaceable);
-    releaseWorkoutOf(removed.map((s) => s.id));
+    await releaseWorkoutOf(removed.map((s) => s.id));
     await Promise.all(removed.map((s) => deletePlannedSession(s.id)));
   }
 
@@ -670,7 +670,7 @@ async function drawWeek(container, monday) {
       if (choice === "reopen") await reopenSession(session);
       if (choice === "open-activity") window.location.hash = `#/log/${session.activity_id}`;
       if (choice === "cancel") {
-        releaseWorkoutOf([session.id]);
+        await releaseWorkoutOf([session.id]);
         await updatePlannedSession(session.id, { status: "cancelled" });
       }
       if (choice === "uncancel") await updatePlannedSession(session.id, { status: "planned" });
@@ -682,7 +682,7 @@ async function drawWeek(container, monday) {
       if (choice === "clear") await clearSession(session, { onChange: load });
       if (choice === "race") window.location.hash = `#/races/${session.race_id}`;
       if (choice === "delete" && window.confirm("Remove this session from the plan?")) {
-        releaseWorkoutOf([session.id]);
+        await releaseWorkoutOf([session.id]);
         await deletePlannedSession(session.id);
       }
     } catch (error) {

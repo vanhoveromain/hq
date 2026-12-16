@@ -60,7 +60,7 @@ export async function moveRaceRoutine(raceId, oldDate, newDate) {
 // Removes the routine sessions not done yet (done ones stay: they're history).
 export async function removeRaceRoutine(raceId) {
   const open = (await listRaceSessions(raceId)).filter((s) => s.status !== "done");
-  releaseWorkoutOf(open.map((s) => s.id)); // a workout saved for one of them (step 22)
+  await releaseWorkoutOf(open.map((s) => s.id)); // a workout saved for one of them (step 22)
   await Promise.all(open.map((s) => deletePlannedSession(s.id)));
   return open.length;
 }

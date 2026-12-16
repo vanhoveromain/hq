@@ -170,7 +170,7 @@ async function deleteIdea(race) {
   if (!window.confirm(`Delete the idea "${race.name}"?`)) return false;
   try {
     // An idea with a date may have routine sessions: free a workout saved for one (step 22).
-    releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));
+    await releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));
     await deleteRace(race.id);
     showToast(`Deleted: ${race.name}`);
     return true;
@@ -726,7 +726,7 @@ function setUpForm(container, race, refresh, focus) {
       if (!window.confirm("Delete this race? Its checklist and its race-routine sessions in the planner go too.")) return;
       try {
         // Its routine sessions go with it (cascade): free a workout saved for one (step 22).
-        releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));
+        await releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));
         await deleteRace(race.id);
         window.location.hash = "#/races";
       } catch (error) {

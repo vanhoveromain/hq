@@ -15,6 +15,7 @@ import { getPlannedSession } from "../storage.js?v=202612161718";
 import { escapeHtml } from "./format.js?v=202612161718";
 import { icon } from "./icons.js?v=202612161718";
 import { loadWorkout, clearWorkout, ticksDone } from "./workout.js?v=202612161718";
+import { askConfirm, askChoice } from "./confirm.js?v=202612161718";
 
 // The address of the log form for a workout without its session.
 export const LOG_ANYWAY_HREF = "#/log/new/workout";
@@ -64,24 +65,45 @@ export function unfinishedRowHtml(workout, reason, className = "") {
 // the click (then `onDiscarded` runs, e.g. to redraw the screen).
 export function handleUnfinishedClick(event, onDiscarded) {
   if (!event.target.closest("[data-unfinished-discard]")) return false;
-  const workout = loadWorkout();
-  const done = workout ? ticksDone(workout) : 0;
-  if (done && !window.confirm(`Discard "${workout.name}"? ${done === 1 ? "Its 1 ticked set is" : `Its ${done} ticked sets are`} thrown away and nothing is logged.`)) return true;
-  clearWorkout();
-  if (onDiscarded) onDiscarded();
+  // The question is answered a moment later (askConfirm), so the work runs in
+  // its own async step; the caller still gets "handled" (true) straight away.
+  (async () => {
+    const workout = loadWorkout();
+    const done = workout ? ticksDone(workout) : 0;
+    if (done && !(await confirmDiscard(workout, done))) return;
+    clearWorkout();
+    if (onDiscarded) onDiscarded();
+  })();
   return true;
+}
+
+// "Discard <workout>?" with its ticked sets (workout page + unfinished row).
+export function confirmDiscard(workout, done) {
+  return askConfirm({
+    title: `Discard "${workout.name}"?`,
+    message: `${done === 1 ? "Its 1 ticked set is" : `Its ${done} ticked sets are`} thrown away and nothing is logged.`,
+    confirmLabel: "Discard workout",
+    danger: true,
+  });
 }
 
 // Call BEFORE removing or skipping planned sessions. If the saved workout
 // belongs to one of them: nothing ticked yet -> cleared without a question;
 // sets ticked -> asks. Returns false only when you chose to keep it (the
 // removal still goes ahead; Home then offers "Log it anyway / Discard").
-export function releaseWorkoutOf(sessionIds) {
+// async since step 40 (the question is the app's own sheet): always `await` it.
+export async function releaseWorkoutOf(sessionIds) {
   const workout = loadWorkout();
   if (!workout || !sessionIds.includes(workout.plannedId)) return true;
   const done = ticksDone(workout);
-  if (done && !window.confirm(`"${workout.name}" has a workout in progress (${done} set${done === 1 ? "" : "s"} ticked). Discard it too?\n\nOK = discard it · Cancel = keep it, to log it later`)) {
-    return false;
+  if (done) {
+    const choice = await askChoice({
+      title: "Workout in progress",
+      message: `"${workout.name}" has ${done} set${done === 1 ? "" : "s"} ticked. Discard it too, or keep it to log it later?`,
+      choices: [{ value: "discard", label: "Discard it", kind: "danger" }],
+      cancelLabel: "Keep it, to log later", // closing the sheet = the safe answer, like before
+    });
+    if (choice !== "discard") return false;
   }
   clearWorkout();
   return true;
