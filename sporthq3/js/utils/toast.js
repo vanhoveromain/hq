@@ -5,6 +5,12 @@
 
 let current = null;
 
+// Fade the toast out (style.css .is-leaving), then take it away.
+function dismiss(toast) {
+  toast.classList.add("is-leaving");
+  setTimeout(() => toast.remove(), 160);
+}
+
 export function showToast(message, { actionLabel, onAction, seconds = 6 } = {}) {
   if (current) current.remove(); // only one toast at a time
 
@@ -20,7 +26,7 @@ export function showToast(message, { actionLabel, onAction, seconds = 6 } = {}) 
     button.type = "button";
     button.textContent = actionLabel;
     button.addEventListener("click", () => {
-      toast.remove();
+      dismiss(toast);
       onAction();
     });
     toast.appendChild(button);
@@ -28,5 +34,5 @@ export function showToast(message, { actionLabel, onAction, seconds = 6 } = {}) 
 
   document.body.appendChild(toast);
   current = toast;
-  setTimeout(() => toast.remove(), seconds * 1000);
+  setTimeout(() => dismiss(toast), seconds * 1000);
 }

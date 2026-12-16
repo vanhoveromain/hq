@@ -48,6 +48,10 @@
   --sport-stairs: #8A6748;    /* brown */
   --radius: 8px;                /* guidelines §07: default 8px, small 6px */
   --radius-sm: 6px;
+  /* Motion (polish round): things that arrive slow down at the end (ease-out),
+     things that leave speed up (ease-in); never a robotic "linear" */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   /* Page widths (28a): two sizes only, so content doesn't jump between screens.
      narrow = forms, profiles, detail pages; wide = dashboards, lists, tables.
      The planner's week (7 day columns) is the one exception: 1400px. */
@@ -576,7 +580,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .fold-row > summary > .icon:first-child { color: var(--muted); }
 .fold-label { font-weight: 500; }
 .fold-value { flex: 1; min-width: 0; text-align: right; color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fold-chevron { color: var(--muted); transition: transform 0.2s ease; }
+.fold-chevron { color: var(--muted); transition: transform 0.2s var(--ease-out); }
 .fold-row[open] .fold-chevron { transform: rotate(180deg); }
 .fold-body { padding: 0 16px 14px; }
 .fold-body select, .fold-body input, .fold-body textarea { margin: 0; }
@@ -1020,7 +1024,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .strip-of { font-family: var(--font-num); font-weight: 600; font-size: 1.05rem; color: var(--strip-muted); }
 .strip-unit { font-size: 0.72rem; color: var(--strip-muted); }
 .strip-bar { height: 4px; border-radius: 2px; background: var(--strip-track); overflow: hidden; }
-.strip-bar span { display: block; height: 100%; width: 0; background: var(--strip-accent); border-radius: 2px; transition: width 0.3s ease; }
+.strip-bar span { display: block; height: 100%; width: 0; background: var(--strip-accent); border-radius: 2px; transition: width 0.3s var(--ease-out); }
 .strip-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .strip-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
@@ -1867,13 +1871,13 @@ p.dash-note { margin-bottom: 16px; }
 @media (hover: hover) {
   /* Cards that open a screen: lift a little (light) / brighter border (dark) */
   a.card, .dash-tile, .dash-card:has(h2 a), .dash-hero {
-    transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    transition: box-shadow 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.15s var(--ease-out);
   }
   a.card:hover, .dash-tile:hover, .dash-card:has(h2 a):hover {
     box-shadow: var(--shadow-hover); border-color: var(--card-border-hover); transform: translateY(-1px);
   }
   /* Planner sessions: a slightly darker grey + the same lift */
-  .plan-card { transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+  .plan-card { transition: background-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out); }
   .plan-card:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg)); box-shadow: var(--shadow-hover); }
   /* Rows (log, menus, race / block rows): a light grey background */
   .activity-item:hover, .sheet-row:hover, .routine-row:hover, .race-fold-row:hover, .race-run:hover,
@@ -1948,3 +1952,42 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- P5. Motion: press feedback, the sheet slides, the toast fades ----------
+   Timing: presses ~100 ms, panels 260 ms in / 180 ms out (leaving is quicker
+   than arriving). `translate` / `scale` are separate from `transform`, so they
+   never fight with a transform a rule already uses (the toast's centring). */
+
+/* Press: a button sinks a little under the finger / mouse */
+.button, .chip-button, .pill-button, .nav-button, .day-add, .plan-play, .plan-log, .strip-chip,
+.hero-button, .hero-icon-button, .hero-small-button, .hero-choose, .add-button, .sheet-item,
+.sport-tile > span, .type-chip span, .rpe-option span, .tick {
+  transition: scale 0.1s var(--ease-out);
+}
+.button:not(:disabled):active, .chip-button:not(:disabled):active, .pill-button:active, .nav-button:active,
+.day-add:active, .plan-play:active, .plan-log:active, .strip-chip:active, .hero-button:active,
+.hero-icon-button:active, .hero-small-button:active, .hero-choose:active, .add-button:active, .sheet-item:active,
+.sport-tile > span:active, .type-chip span:active, .rpe-option span:active, .tick:active {
+  scale: 0.97;
+}
+
+/* Bottom sheet: slides up from the bottom (phone), fades in a little bigger
+   in the middle (laptop); the grey background fades. sheet.js adds
+   .is-closing for the way out and closes the dialog when it is done. */
+.sheet[open] { animation: sheet-in 0.26s var(--ease-out); }
+.sheet[open]::backdrop { animation: backdrop-in 0.26s var(--ease-out); }
+.sheet.is-closing { animation: sheet-out 0.18s var(--ease-in) forwards; }
+.sheet.is-closing::backdrop { animation: backdrop-out 0.18s var(--ease-in) forwards; }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-out { to { translate: 0 100%; } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+@media (min-width: 700px) {
+  @keyframes sheet-in { from { opacity: 0; scale: 0.96; } }
+  @keyframes sheet-out { to { opacity: 0; scale: 0.96; } }
+}
+
+/* Toast: rises 8px and fades in, fades out quicker (toast.js adds .is-leaving) */
+.toast { animation: toast-in 0.2s var(--ease-out); transition: opacity 0.15s var(--ease-in), translate 0.15s var(--ease-in); }
+.toast.is-leaving { opacity: 0; translate: 0 8px; }
+@keyframes toast-in { from { opacity: 0; translate: 0 8px; } }

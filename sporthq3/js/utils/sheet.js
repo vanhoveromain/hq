@@ -36,10 +36,20 @@ export function openSheet({ title, html, onReady, badge = "", subtitle = "" }) {
     document.body.appendChild(dialog);
 
     let result = null;
+    let closing = false;
     const close = (value) => {
+      if (closing) return; // a second tap while it slides away changes nothing
+      closing = true;
       result = value === "" ? null : value;
-      dialog.close();
+      // Slide away first (style.css .sheet.is-closing, 180 ms), then close.
+      dialog.classList.add("is-closing");
+      setTimeout(() => dialog.close(), 180);
     };
+    // Escape key: the same slide-away instead of the browser's instant close
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close(null);
+    });
 
     // Tapping anything with data-value closes with that value.
     dialog.addEventListener("click", (event) => {
