@@ -48,6 +48,7 @@
   --sport-stairs: #8A6748;    /* brown */
   --radius: 8px;                /* guidelines §07: default 8px, small 6px */
   --radius-sm: 6px;
+  --radius-inner: 4px;          /* a box inside a padded card / day (polish round: concentric corners) */
   /* Motion (polish round): things that arrive slow down at the end (ease-out),
      things that leave speed up (ease-in); never a robotic "linear" */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -889,7 +890,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .sheet {
   border: 0; padding: 0; margin: auto auto 0;
   width: 100%; max-width: 560px; max-height: 85vh;
-  border-radius: var(--radius) 16px 0 0;
+  border-radius: 16px 16px 0 0;  /* both top corners the same (was 8px left / 16px right) */
   background: var(--surface); color: var(--text);
 }
 .sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
@@ -2007,3 +2008,15 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
   /* the last chip can scroll fully out of the fade */
   .log-filters::after, .stats-filters .chip-row::after { content: ""; flex: none; width: 8px; }
 }
+
+/* ---------- P7. Concentric corners ----------
+   A rounded box inside another rounded box looks right when
+   inner corner = outer corner − the gap between them. Same 8px inside and
+   outside makes the inner corners look too round ("bubbly"). */
+/* Week | Month switch: 4px gap, so the frame is 6 + 4 = 10px around the 6px pills */
+.view-switch { border-radius: calc(var(--radius-sm) + 4px); }
+/* Planner: session cards sit 8–12px inside an 8px day; month days 8px inside an 8px card */
+.plan-card, .month-day, .strip-day { border-radius: var(--radius-inner); }
+/* Grey number boxes and lines inside padded cards / panels */
+.race-sum-box, .race-hero-facts, .sheet-facts, .found-run, .warning-line, .hero-resume,
+.unfinished-workout.in-hero { border-radius: var(--radius-inner); }
