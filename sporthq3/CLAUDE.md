@@ -117,6 +117,11 @@
     gainage)"): 38a editor ("Circuit with the exercise above" + rounds per circuit), 38b workout mode (round by round,
     rest only at the end of a round), 38c planner / Home / catalogue display + recipe changes, 38d docs. Built
     2026-11-08 on the draft
+39. Polish round ("I'm not a designer" skill, 2026-12-16, Rom asked for it with a before / after preview first):
+    39.1 contrast, 39.2 44px tap areas, 39.3 keyboard focus ring, 39.4 reduced motion everywhere, 39.5 motion
+    (ease-out, press, sheet slides, toast fades), 39.6 fade on sideways chip rows, 39.7 concentric corners + sheet
+    corner fix, 39.8 see-through borders + dvh + dark chart tip. Built on the draft (one commit each), merged to
+    main 2026-12-16 (version 202612161718)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -171,6 +176,32 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-16: polish round (39; no migration), from the "I'm not a designer" skill review. Rom saw a before / after
+  page first (private claude.ai artifact "Sport HQ polish round: before / after": the same components with the old
+  and new style.css side by side, made-up data, no login). All new CSS sits in one "Polish round" section at the
+  END of style.css, one block per point (P2–P8), so each is easy to find or undo; only a few rules changed in place.
+  39.1 contrast: toast "Undo" in light mode = --strip-accent (was the accent on charcoal, 2.9:1); placeholders at
+  full --muted (the 0.7 opacity gave 3:1). 39.2 tap areas: 16 small controls (chips, day "+", ↑ ↓, warning chips,
+  Week | Month, toast Undo, laptop tabs…) get an invisible centred ::before of at least 44 × 44px, so they look the
+  same (they are position: relative now; never give them their own ::before). .checkbox rows and .more-chip are
+  44px tall. 39.3 focus: one 2px accent ring with :focus-visible (keyboard only) on links, buttons, summary, chips;
+  no ring after a mouse click; light violet on the charcoal strip / bar / toast; text boxes keep :focus. 39.4 a
+  global prefers-reduced-motion rule (every animation / transition ends at once); the smooth scrollIntoView in
+  workout.js and planner.js uses "auto" when reduce motion is on. 39.5 tokens --ease-out cubic-bezier(0.22, 1, 0.36,
+  1) / --ease-in replace the default `ease`; buttons, chips, tiles and ticks sink to scale 0.97 on press (the
+  `scale` / `translate` properties, separate from `transform`, so they never fight an existing transform); the sheet
+  slides up (laptop: fades in at 96%) in 260 ms; sheet.js close() adds .is-closing, closes the dialog 180 ms later
+  (a second tap is ignored; Escape = the same slide, via the cancel event); toast.js dismiss() fades the toast out
+  (.is-leaving, 160 ms). 39.6 phone: the Log sport chips and Stats filter rows run to the screen edges (−16px
+  margins) and fade there with mask-image (closes the "fade on sideways chip rows" item of 30). 39.7 --radius-inner
+  4px for boxes inside a padded card / day (plan cards, month / strip days, race / sheet fact boxes, warning line,
+  found run, hero resume); .view-switch frame 10px around its 6px pills; .sheet top corners 16px / 16px (were 8 /
+  16, a bug). 39.8 --border = rgb(36 36 36 / 0.11) (dark: rgb(255 255 255 / 0.11)), --card-border-hover 0.18: the
+  same greys as --hq-border(-strong) on the page, but they adapt to tinted panels (hq-tokens.css itself unchanged,
+  it stays a copy of brand/); .sheet max-height 85dvh (85vh kept as a fallback); dark mode chart tip lifted by
+  --hq-subtle, no shadow. Left for later (each its own round): the 22 native confirm() popups, empty states for Body
+  (no weigh-ins) and hidden Home tiles, spacing tokens. Checked on the preview page (light / dark, 390px); the real
+  screens need Rom's login, so Rom checks them on the phone.
 - 2026-11-08: circuits inside a session (38; NO migration: exercises is already jsonb). A circuit = consecutive
   exercise lines with the same `block` number + the circuit's `rounds` on each line ({ name, reps, block: 1,
   rounds: 3 }; no `sets` in a circuit). Lines without `block` are normal exercises. utils/circuits.js: groupLines,
