@@ -18,12 +18,14 @@
   --surface: var(--hq-surface);
   --text: var(--hq-primary-text);
   --muted: var(--hq-secondary-text);
-  --border: var(--hq-border);
-  --card-border: var(--hq-border);  /* flat cards with a light border (guidelines §07) */
+  /* Borders (polish round): see-through charcoal instead of a fixed grey, so a line looks
+     right on white, on the page grey and on tinted panels alike (≈ #E5E5E3 on the page) */
+  --border: rgb(36 36 36 / 0.11);
+  --card-border: var(--border);  /* flat cards with a light border (guidelines §07) */
   --shadow: none;
   --shadow-hover: none;              /* a card under the mouse: its border darkens */
   --hover-bg: rgba(36, 36, 36, 0.04); /* a row under the mouse */
-  --card-border-hover: var(--hq-border-strong);
+  --card-border-hover: rgb(36 36 36 / 0.18);  /* ≈ #D4D4D1 */
   --accent: #75638F;            /* Sport HQ violet: buttons, active tab, lines, links (5.1:1 on the canvas) */
   --accent-strong: #75638F;     /* lines and bars */
   --accent-text: #FFFFFF;       /* text on an accent fill (5.3:1) */
@@ -102,6 +104,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --hover-bg: rgba(255, 255, 255, 0.05);
+    --border: rgb(255 255 255 / 0.11);            /* ≈ #3B3E40 on the dark cards */
+    --card-border-hover: rgb(255 255 255 / 0.18); /* ≈ #4A4E51 */
     --accent: #B9A9D3;
     --accent-strong: #B9A9D3;
     --accent-text: #1E1A26;
@@ -889,7 +893,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 /* ---------- Bottom sheet (pop-up panel) ---------- */
 .sheet {
   border: 0; padding: 0; margin: auto auto 0;
-  width: 100%; max-width: 560px; max-height: 85vh;
+  width: 100%; max-width: 560px; max-height: 85vh; max-height: 85dvh; /* dvh: the visible screen, without the phone browser's bars */
   border-radius: 16px 16px 0 0;  /* both top corners the same (was 8px left / 16px right) */
   background: var(--surface); color: var(--text);
 }
@@ -2020,3 +2024,10 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 /* Grey number boxes and lines inside padded cards / panels */
 .race-sum-box, .race-hero-facts, .sheet-facts, .found-run, .warning-line, .hero-resume,
 .unfinished-workout.in-hero { border-radius: var(--radius-inner); }
+
+/* ---------- P8. Dark mode: lift with a lighter surface, not a shadow ----------
+   A black shadow on a near-black page doesn't show; the chart tooltip sits on
+   the lighter grey instead. */
+@media (prefers-color-scheme: dark) {
+  .chart-tip { box-shadow: none; background: var(--hq-subtle); }
+}
