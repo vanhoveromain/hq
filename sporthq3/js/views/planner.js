@@ -10,31 +10,31 @@ import {
   createPlannedSession, updatePlannedSession, deletePlannedSession, copyWeek,
   listWeekTemplates, saveWeekTemplate, applyWeekTemplate, findBlockOn,
   listRacesBetween, getMutedWarnings, saveMutedWarnings,
-} from "../storage.js?v=202612161718";
-import { SPORTS, sportIcon, sportLabel, sessionTypeLabel, getSport, checkTrainingRules, LOAD_RULES, dayLoadTag } from "../rules.js?v=202612161718";
-import { todayISO, startOfWeek, addDays, parseISODate, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612161718";
-import { escapeHtml, formatDuration, formatHours, formatKm, formatExercise, numHtml } from "../utils/format.js?v=202612161718";
-import { withCircuits, groupLines, totalSets, circuitCount } from "../utils/circuits.js?v=202612161718";
+} from "../storage.js?v=202612161734";
+import { SPORTS, sportIcon, sportLabel, sessionTypeLabel, getSport, checkTrainingRules, LOAD_RULES, dayLoadTag } from "../rules.js?v=202612161734";
+import { todayISO, startOfWeek, addDays, parseISODate, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612161734";
+import { escapeHtml, formatDuration, formatHours, formatKm, formatExercise, numHtml } from "../utils/format.js?v=202612161734";
+import { withCircuits, groupLines, totalSets, circuitCount } from "../utils/circuits.js?v=202612161734";
 import {
   sessionName, sessionDetails, reopenSession, calendarItems, daySummary,
   isCustomSession, isPlainSession, canAdjustSession, addToCatalogue, sportBadge, racesNotPlanned, plannedSeconds,
-} from "../utils/plan.js?v=202612161718";
-import { overview } from "../utils/stats.js?v=202612161718";
-import { weekLoadNotes } from "../utils/load.js?v=202612161718";
-import { openSheet, sheetRowHtml } from "../utils/sheet.js?v=202612161718";
-import { doneInOneTap } from "../utils/quickLog.js?v=202612161718";
+} from "../utils/plan.js?v=202612161734";
+import { overview } from "../utils/stats.js?v=202612161734";
+import { weekLoadNotes } from "../utils/load.js?v=202612161734";
+import { openSheet, sheetRowHtml } from "../utils/sheet.js?v=202612161734";
+import { doneInOneTap } from "../utils/quickLog.js?v=202612161734";
 import {
   pickSport, pickFromSport, activeTemplates, canChooseFromCatalogue, canClearSession,
   chooseFromCatalogue, clearSession, catalogueCountLabel,
-} from "../utils/changeSession.js?v=202612161718";
-import { setTopbarAction } from "../utils/topbar.js?v=202612161718";
-import { showToast } from "../utils/toast.js?v=202612161718";
-import { askConfirm } from "../utils/confirm.js?v=202612161718";
-import { loadWorkout } from "../utils/workout.js?v=202612161718";
-import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612161718";
-import { blockWeek } from "./blocks.js?v=202612161718";
-import { enableDragToDay } from "../utils/dragDrop.js?v=202612161718";
-import { icon } from "../utils/icons.js?v=202612161718";
+} from "../utils/changeSession.js?v=202612161734";
+import { setTopbarAction } from "../utils/topbar.js?v=202612161734";
+import { showToast } from "../utils/toast.js?v=202612161734";
+import { askConfirm } from "../utils/confirm.js?v=202612161734";
+import { loadWorkout } from "../utils/workout.js?v=202612161734";
+import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612161734";
+import { blockWeek } from "./blocks.js?v=202612161734";
+import { enableDragToDay } from "../utils/dragDrop.js?v=202612161734";
+import { icon } from "../utils/icons.js?v=202612161734";
 
 // Week or month view; the last one you used is remembered on this device.
 //   #/planner                -> your last view (week by default)
