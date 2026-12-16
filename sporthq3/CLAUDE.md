@@ -122,6 +122,10 @@
     (ease-out, press, sheet slides, toast fades), 39.6 fade on sideways chip rows, 39.7 concentric corners + sheet
     corner fix, 39.8 see-through borders + dvh + dark chart tip. Built on the draft (one commit each), merged to
     main 2026-12-16 (version 202612161718)
+40. "Are you sure?" round (2026-12-16, follow-up of 39): 40a askConfirm / askChoice (the app's own sheet), 40b workout
+    questions, 40c deletes (+ Retire / Archive instead), 40d Save anyway / Replace / Not run / Remove routine / Clear
+    session, 40e weigh-in, PB record and Remove from plan = Undo toast instead of a question, 40f docs. Built on the
+    draft (one commit each)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -176,6 +180,29 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-16: "are you sure?" round (40; no migration). RULE: never call window.confirm() in this app; use
+  js/utils/confirm.js. askConfirm({ title, message, confirmLabel, danger, cancelLabel }) -> true / false;
+  askChoice({ title, message, choices: [{ value, label, kind: "primary" | "danger" | "secondary" }], cancelLabel })
+  -> the value or null. Both are built on openSheet (bottom sheet on a phone, centred on a laptop, the 39 slide):
+  the button names the action ("Delete race", never "OK"), destructive = red .confirm-danger (dark mode: dark text
+  on the light red), a quiet Cancel that has `autofocus` (Enter by reflex never deletes), Escape / a tap outside =
+  Cancel. The answer comes a moment later, unlike confirm() which froze the page: the caller must `await` it, in an
+  async function. utils/savedWorkout.js: releaseWorkoutOf is now ASYNC (every caller awaits it): "Discard it" (red)
+  or Cancel = "Keep it, to log later" (the old "OK = discard · Cancel = keep" text is gone); handleUnfinishedClick
+  still returns true at once and asks inside its own async step; confirmDiscard(workout, done) shared with the
+  workout page. Replaced: workout stop / discard / finish with sets left / start while another is in progress
+  (Cancel = "Back to <workout>"), deletes of race, idea, block, activity, week template, Save anyway (overlapping
+  block; Cancel = "Change the dates"), Replace template, Mark as not run, Remove routine, Clear a custom session.
+  Shoe delete = askChoice "Delete pair" / "Retire instead" (saves retired: true, toast, back to Shoes); catalogue
+  delete = "Delete session" / "Archive instead" (archived: true); the "instead" button is hidden when the pair /
+  session is already retired / archived. NO QUESTION any more (Rom's choice, 2026-12-16): deleting a weigh-in, a PB
+  record, or "Remove from plan" happens at once with a toast + Undo: Undo re-saves the weigh-in (saveWeighIn, same
+  day / kg / notes), the record (savePersonalBest without its id = a new row) or the planned session
+  (createPlannedSession(session): a NEW row with the same day, position, status, recipe, links, details and notes;
+  a saved workout discarded at removal is not brought back). Checked on the preview page (light / dark, 390px:
+  Cancel focused first, Escape = cancel, each button's answer, no dialog left behind); the real screens need Rom's
+  login. Syntax check of every module as an ES module (node --check on a .mjs copy: on a .js file node skips the
+  check of `await` in a non-async function).
 - 2026-12-16: polish round (39; no migration), from the "I'm not a designer" skill review. Rom saw a before / after
   page first (private claude.ai artifact "Sport HQ polish round: before / after": the same components with the old
   and new style.css side by side, made-up data, no login). All new CSS sits in one "Polish round" section at the
