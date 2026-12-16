@@ -14,6 +14,8 @@ import {
   listSessionTemplates, getSessionTemplate, saveSessionTemplate, deleteSessionTemplate,
   getPlannedSession, listPlannedSessions, createPlannedSession, updatePlannedSession,
 } from "../storage.js?v=202612161718";
+import { askChoice } from "../utils/confirm.js?v=202612161718";
+import { showToast } from "../utils/toast.js?v=202612161718";
 import { SPORTS, getSport, sportIcon, sessionTypeLabel } from "../rules.js?v=202612161718";
 import { escapeHtml, formatDuration, parseDuration, parseDecimal } from "../utils/format.js?v=202612161718";
 import { startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612161718";
@@ -132,11 +134,21 @@ export async function renderEditor(container, templateId, custom = null) {
       window.location.hash = "#/catalogue";
     },
     onDelete: async () => {
-      const question = "Delete this session from the catalogue?\n\n" +
-        "Planned sessions using it stay, but lose their details. " +
-        "Tip: tick \"Archived\" instead to keep it for history.";
-      if (!window.confirm(question)) return;
-      await deleteSessionTemplate(template.id);
+      // Archiving keeps it for history: offered as a real button, not a tip.
+      const choice = await askChoice({
+        title: "Delete this session from the catalogue?",
+        message: "Planned sessions using it stay, but lose their details. Archive it instead to keep it for history.",
+        choices: template.archived
+          ? [{ value: "delete", label: "Delete session", kind: "danger" }]
+          : [{ value: "delete", label: "Delete session", kind: "danger" }, { value: "archive", label: "Archive instead" }],
+      });
+      if (!choice) return;
+      if (choice === "archive") {
+        await saveSessionTemplate({ ...template, archived: true });
+        showToast(`Archived: ${template.name}`);
+      } else {
+        await deleteSessionTemplate(template.id);
+      }
       window.location.hash = "#/catalogue";
     },
   });

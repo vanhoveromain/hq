@@ -16,6 +16,7 @@ import { sportBadge } from "../utils/plan.js?v=202612161718";
 import { blockWeek } from "./blocks.js?v=202612161718";
 import { addRaceRoutine, moveRaceRoutine, removeRaceRoutine } from "../utils/raceRoutine.js?v=202612161718";
 import { showToast } from "../utils/toast.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { icon } from "../utils/icons.js?v=202612161718";
 import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612161718";
 
@@ -167,7 +168,11 @@ function paceText(seconds, km) {
 // Asks, then deletes a race idea (24a / 24b). Its checklist goes with it
 // (cascade). Returns true when it was deleted.
 async function deleteIdea(race) {
-  if (!window.confirm(`Delete the idea "${race.name}"?`)) return false;
+  if (!(await askConfirm({
+    title: `Delete the idea "${race.name}"?`,
+    confirmLabel: "Delete idea",
+    danger: true,
+  }))) return false;
   try {
     // An idea with a date may have routine sessions: free a workout saved for one (step 22).
     await releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));
@@ -723,7 +728,12 @@ function setUpForm(container, race, refresh, focus) {
   const deleteButton = form.querySelector("#delete");
   if (deleteButton) {
     deleteButton.addEventListener("click", async () => {
-      if (!window.confirm("Delete this race? Its checklist and its race-routine sessions in the planner go too.")) return;
+      if (!(await askConfirm({
+        title: "Delete this race?",
+        message: "Its checklist and its race-routine sessions in the planner go too.",
+        confirmLabel: "Delete race",
+        danger: true,
+      }))) return;
       try {
         // Its routine sessions go with it (cascade): free a workout saved for one (step 22).
         await releaseWorkoutOf((await listRaceSessions(race.id)).map((s) => s.id));

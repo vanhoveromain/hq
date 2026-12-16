@@ -4,6 +4,8 @@
 //   #/shoes/<id>   -> form to edit that pair
 
 import { listShoes, getShoe, saveShoe, deleteShoe, getShoeDistances } from "../storage.js?v=202612161718";
+import { askChoice } from "../utils/confirm.js?v=202612161718";
+import { showToast } from "../utils/toast.js?v=202612161718";
 import { SHOE_RULES, SHOE_SURFACES, shoeStatus } from "../rules.js?v=202612161718";
 import { formatDayLabel } from "../utils/dates.js?v=202612161718";
 import { numHtml, escapeHtml } from "../utils/format.js?v=202612161718";
@@ -174,11 +176,22 @@ async function renderForm(container, shoeId) {
   const deleteButton = form.querySelector("#delete");
   if (deleteButton) {
     deleteButton.addEventListener("click", async () => {
-      const question = "Delete this pair? Its runs stay in the log but won't be linked to a shoe any more.\n\n" +
-        "Tip: if you just stopped using it, tick \"Retired\" instead.";
-      if (!window.confirm(question)) return;
+      // Retiring keeps the km and the links: offered as a real button, not a tip.
+      const choice = await askChoice({
+        title: "Delete this pair?",
+        message: "Its runs stay in the log but won't be linked to a shoe any more. If you just stopped using it, retire it instead: it keeps its km.",
+        choices: shoe.retired
+          ? [{ value: "delete", label: "Delete pair", kind: "danger" }]
+          : [{ value: "delete", label: "Delete pair", kind: "danger" }, { value: "retire", label: "Retire instead" }],
+      });
+      if (!choice) return;
       try {
-        await deleteShoe(shoe.id);
+        if (choice === "retire") {
+          await saveShoe({ ...shoe, retired: true });
+          showToast(`Retired: ${shoe.name}`);
+        } else {
+          await deleteShoe(shoe.id);
+        }
         window.location.hash = "#/shoes";
       } catch (error) {
         showStatus(status, "Could not delete: " + error.message, "error");

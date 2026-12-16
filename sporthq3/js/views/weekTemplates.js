@@ -10,6 +10,7 @@ import { sportIcon, sessionTypeLabel } from "../rules.js?v=202612161718";
 import { escapeHtml } from "../utils/format.js?v=202612161718";
 import { openSheet } from "../utils/sheet.js?v=202612161718";
 import { showToast } from "../utils/toast.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { icon } from "../utils/icons.js?v=202612161718";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -66,7 +67,12 @@ export function render(container) {
         if (!name || name === template.name) return;
         await renameWeekTemplate(template.id, name);
       } else {
-        if (!window.confirm(`Delete the template "${template.name}"? Weeks already planned with it stay as they are.`)) return;
+        if (!(await askConfirm({
+          title: `Delete the template "${template.name}"?`,
+          message: "Weeks already planned with it stay as they are.",
+          confirmLabel: "Delete template",
+          danger: true,
+        }))) return;
         await deleteWeekTemplate(template.id);
         showToast(`Deleted "${template.name}"`);
       }

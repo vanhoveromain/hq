@@ -12,6 +12,7 @@ import { todayISO, toISODate, startOfWeek, formatDayLabel, addDays } from "../ut
 import { sessionName, sessionDetails, completeSession, reopenSession, addToCatalogue } from "../utils/plan.js?v=202612161718";
 import { openSheet } from "../utils/sheet.js?v=202612161718";
 import { showToast } from "../utils/toast.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { loadWorkout, clearWorkout, workoutSnapshot, recipeChanges, recipeFromWorkout, ticksDone, ticksTotal } from "../utils/workout.js?v=202612161718";
 import { parseDuration, parseDecimal, formatDuration, formatSpeed, escapeHtml, rpeLevel } from "../utils/format.js?v=202612161718";
 import { setTopbarBack, previousScreen } from "../utils/topbar.js?v=202612161718";
@@ -356,8 +357,13 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
   const deleteButton = form.querySelector("#delete");
   if (deleteButton) {
     deleteButton.addEventListener("click", async () => {
-      // confirm() shows the browser's built-in "OK / Cancel" box.
-      if (!window.confirm("Delete this activity? This can't be undone.")) return;
+      // The app's own "are you sure?" sheet (step 40, utils/confirm.js).
+      if (!(await askConfirm({
+        title: "Delete this activity?",
+        message: "This can't be undone.",
+        confirmLabel: "Delete activity",
+        danger: true,
+      }))) return;
       try {
         // Look up its planned session BEFORE deleting (afterwards the link is gone).
         const linked = await findSessionsLinkedTo(activity.id);

@@ -11,6 +11,7 @@ import { SPORTS, RACE_STATUSES, sportIcon } from "../rules.js?v=202612161718";
 import { todayISO, formatDayLabel, startOfWeek, formatWeekLabel } from "../utils/dates.js?v=202612161718";
 import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612161718";
 import { showToast } from "../utils/toast.js?v=202612161718";
+import { askConfirm } from "../utils/confirm.js?v=202612161718";
 import { icon } from "../utils/icons.js?v=202612161718";
 import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612161718";
 
@@ -281,7 +282,12 @@ function drawBlockForm(container, block, allBlocks, today) {
   const deleteButton = form.querySelector("#delete");
   if (deleteButton) {
     deleteButton.addEventListener("click", async () => {
-      if (!window.confirm("Delete this block? Its races stay, they just won't be linked to a block any more.")) return;
+      if (!(await askConfirm({
+        title: "Delete this block?",
+        message: "Its races stay, they just won't be linked to a block any more.",
+        confirmLabel: "Delete block",
+        danger: true,
+      }))) return;
       try {
         await deleteTrainingBlock(block.id);
         window.location.hash = "#/blocks";
