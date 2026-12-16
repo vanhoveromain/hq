@@ -7,10 +7,10 @@
 
 import {
   listRaceSessions, listPlannedSessions, createPlannedSession, updatePlannedSession, deletePlannedSession,
-} from "../storage.js?v=202611081505";
-import { RACE_ROUTINE } from "../rules.js?v=202611081505";
-import { addDays, formatDayLabel } from "./dates.js?v=202611081505";
-import { releaseWorkoutOf } from "./savedWorkout.js?v=202611081505";
+} from "../storage.js?v=202612161718";
+import { RACE_ROUTINE } from "../rules.js?v=202612161718";
+import { addDays, formatDayLabel } from "./dates.js?v=202612161718";
+import { releaseWorkoutOf } from "./savedWorkout.js?v=202612161718";
 
 // Which routine sessions already exist for this race, by routine key.
 function routineKeyOf(session) {

@@ -10,7 +10,7 @@
 // Cmd / Ctrl / Alt held (the browser's own shortcuts keep working), or on
 // screens without the tab bar (workout mode).
 
-import { openSheet } from "./sheet.js?v=202611081505";
+import { openSheet } from "./sheet.js?v=202612161718";
 
 export const SHORTCUTS = [
   { keys: ["N"], what: "New activity" },
