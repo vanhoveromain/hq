@@ -27,6 +27,10 @@ export const loginUrl = hq.loginUrl;
 // callback(user) when you log in or out of hq, also from another hq site.
 export const onAuthChange = hq.onAuthChange;
 
+// The HQs this account may open (hq_access in own-hq): ["qed", "onsite", ...],
+// or null when unknown (no network and nothing remembered on this device).
+export const listMyHqs = hq.listMyHqs;
+
 // Checks both logins. Not logged in to hq: off to the hq login page (and back
 // here afterwards). Logged in to hq but not (or no longer) to the QED project:
 // { locked: true }, and the app shows the Unlock screen.

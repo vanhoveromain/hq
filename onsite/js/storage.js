@@ -47,6 +47,9 @@ const LAST_USER_KEY = "onsite.lastUser";
 
 export const loginUrl = hq.loginUrl;
 
+// The HQs this account may open (hq_access in own-hq), or null when unknown.
+export const listMyHqs = hq.listMyHqs;
+
 // { user, locked, offline }
 //   locked:  logged in to hq but not to the QED project -> Unlock screen
 //   offline: no network; user = the last account seen on this device
