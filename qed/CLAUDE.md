@@ -272,7 +272,8 @@ Coordination Team HQ, archived / passed projects.
    Code that replaces the address must keep history.state (routine.js does)
 7y. Access check (Romain, 2026-12-19): start() asks listMyHqs() (hq_access in own-hq); a list without 'qed' (e.g. an
    Onsite-only colleague) = "No access to Tasks HQ" screen + "Go to my HQs" (showNoAccess, body.is-locked), no Unlock,
-   nothing loaded. Unknown list (offline, nothing remembered) = let in as before. Hides the app only; RLS protects data
+   nothing loaded. Unknown list (offline, nothing remembered) = let in as before. Hides the app only; RLS protects data.
+   Tested by Romain on the preview; LIVE 2026-12-19 (pushed to main at Romain's request)
 
 ## Test address (since 2026-11-08)
 - Romain can't run serve.py easily: Vercel publishes the working branch at https://qed-preview.ownhq.app (qed
