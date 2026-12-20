@@ -185,6 +185,11 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-20: week review nudge fix (no migration). Home showed "Your week is done: two minutes to look back?" on a
+  Sunday (and "Last week is done" on Mon / Tue) even when that week had nothing planned and nothing logged.
+  dashboard.js drawReviewNudge now also loads that week's planned sessions and activities (with the review, in
+  parallel) and shows no nudge when both are empty. Skipped sessions still count as planned (a week you planned and
+  skipped is worth a look back). Checked on the fake database: empty week = no nudge, full week = nudge.
 - 2026-12-20: "I'm not a designer" round 2 (41; no migration). Reviewed on the REAL screens this time: a fake
   in-memory database stands in for hq-home/auth.js (Playwright serves a mock /_hq/auth.js with made-up data; nothing
   committed, no login, no real data), phone 390px / laptop 1000 + 1280px, light / dark, full and empty data. Rom saw
@@ -207,7 +212,8 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
   on-scale gap / padding / margin value (383) now uses them; off-scale values (2, 6, 10, 14, 18px…) and negative
   margins left as they were on purpose (moving them would shift screens). Checked: 22 screens pixel-identical before
   / after C9. New CSS in a "Step 41" section at the END of style.css, one block per point. Seen in passing, not
-  changed: Home's "Your week is done" review nudge also shows on a Sunday with nothing planned or logged.
+  changed: Home's "Your week is done" review nudge also shows on a Sunday with nothing planned or logged (fixed the
+  same day, see the entry above).
   Merged to main 2026-12-20 (version 202612202312).
 - 2026-12-20: save-flow fixes (no migration), from Claude's quick code review. 1) toast.js awaits the Undo action
   and catches its error once for every Undo: a failed Undo shows "Could not undo: …" (it failed silently before;

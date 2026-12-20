@@ -300,8 +300,14 @@ async function drawReviewNudge(el, today) {
   if (weekday === 6) monday = startOfWeek(today);
   else if (weekday <= 1) monday = addDays(startOfWeek(today), -7);
   if (!monday) return;
-  const review = await getWeekReview(monday);
+  const sunday = addDays(monday, 6);
+  const [review, sessions, activities] = await Promise.all([
+    getWeekReview(monday), listPlannedSessions(monday, sunday), listActivitiesBetween(monday, sunday),
+  ]);
   if (review && review.reviewed_at) return; // already done
+  // An empty week (nothing planned, nothing logged: holiday, injury, a new
+  // account) has nothing to look back on: no nudge (bug seen 2026-12-20).
+  if (!sessions.length && !activities.length) return;
   el.hidden = false;
   el.innerHTML = `
     <h2><a href="#/review/${monday}">${icon("notebook-pen")} Week review</a></h2>
