@@ -67,7 +67,11 @@ async function renderList(container) {
       <section class="week">
         <h2 class="week-title"><span>${icon("flag")} Upcoming</span><span class="muted">${upcoming.length}</span></h2>
         ${upcoming.length ? `<div class="card-grid">${upcoming.map((r) => raceCardHtml(r, today, "upcoming")).join("")}</div>`
-          : `<p class="muted">No race booked. Set a race to "To register" or "Registered" (with a date) to see it here.</p>`}
+          : races.length
+            ? `<p class="muted">No race booked. Set a race to "To register" or "Registered" (with a date) to see it here.</p>`
+            // No race at all (41 B8): say how to start, with the button right here.
+            : `<p class="muted">No races yet. Add the races you've booked, or ones you're thinking about (no date needed).</p>
+               <a class="button small-button" href="#/races/new">Add a race</a>`}
       </section>
       ${past.length ? `
         <details class="retired" open>
