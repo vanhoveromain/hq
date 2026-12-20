@@ -133,7 +133,8 @@
     (version 202612202312, together with the save-flow fixes)
 42. Fixes from the "criticize my app" review (2026-12-20, score 73.7/100 preliminary; Rom picked F1–F4): F1 log form
     errors under the box + cursor there, F2 summary Edit in its corner (laptop), F3 tab bar first for the keyboard,
-    F4 one "could not load" message with Try again. Built on the draft (one commit each)
+    F4 one "could not load" message with Try again. Built on the draft (one commit each), merged to main 2026-12-20
+    (version 202612202336)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -204,6 +205,7 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
   status line. Other screens keep their own "Could not load …" text (no retry yet). Not done from the review: F5
   (main has aria-live="polite": a screen reader may read the whole screen after every redraw; untested), F6 (320px
   cut labels), F7 (plain "Loading…" text).
+  Merged to main 2026-12-20 (version 202612202336).
 - 2026-12-20: week review nudge fix (no migration). Home showed "Your week is done: two minutes to look back?" on a
   Sunday (and "Last week is done" on Mon / Tue) even when that week had nothing planned and nothing logged.
   dashboard.js drawReviewNudge now also loads that week's planned sessions and activities (with the review, in

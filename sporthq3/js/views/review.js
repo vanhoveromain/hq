@@ -6,14 +6,14 @@
 import {
   listPlannedSessions, listActivitiesBetween, listMatchesBetween, listWeighIns,
   getWeekReview, saveWeekReview,
-} from "../storage.js?v=202612202316";
-import { sportIcon } from "../rules.js?v=202612202316";
-import { todayISO, startOfWeek, addDays, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612202316";
-import { escapeHtml, formatHours } from "../utils/format.js?v=202612202316";
-import { overview } from "../utils/stats.js?v=202612202316";
-import { sessionName } from "../utils/plan.js?v=202612202316";
-import { showToast } from "../utils/toast.js?v=202612202316";
-import { icon } from "../utils/icons.js?v=202612202316";
+} from "../storage.js?v=202612202336";
+import { sportIcon } from "../rules.js?v=202612202336";
+import { todayISO, startOfWeek, addDays, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatHours } from "../utils/format.js?v=202612202336";
+import { overview } from "../utils/stats.js?v=202612202336";
+import { sessionName } from "../utils/plan.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
 
 export async function render(container, { params = [] } = {}) {
   const thisMonday = startOfWeek(todayISO());

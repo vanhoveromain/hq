@@ -18,8 +18,8 @@
 // Like confirm(), the answer only comes once you tap, so the code that asks
 // must `await` it (and sit in an async function).
 
-import { openSheet } from "./sheet.js?v=202612202316";
-import { escapeHtml } from "./format.js?v=202612202316";
+import { openSheet } from "./sheet.js?v=202612202336";
+import { escapeHtml } from "./format.js?v=202612202336";
 
 // The look of each kind of button: the main action (violet), a destructive one
 // (red), or a quiet alternative ("Retire instead").

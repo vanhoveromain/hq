@@ -1,6 +1,6 @@
 // stats.js — the maths behind the Stats page (no database, no HTML here).
 
-import { addDays, startOfWeek } from "./dates.js?v=202612202316";
+import { addDays, startOfWeek } from "./dates.js?v=202612202336";
 
 // The periods you can pick. Returns { from, to } (both included).
 export const PERIODS = [
