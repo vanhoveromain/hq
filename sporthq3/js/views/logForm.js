@@ -375,9 +375,19 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
       try {
         // Look up its planned session BEFORE deleting (afterwards the link is gone).
         const linked = await findSessionsLinkedTo(activity.id);
-        await deleteActivity(activity.id);
-        // Nothing was logged any more, so the planned session isn't done any more.
+        // Nothing will be logged any more, so the planned session isn't done any more.
+        // Reopened FIRST: if the delete then fails, nothing is lost (we put it
+        // back below). The other order could leave a session "done" with
+        // nothing behind it when the reopen failed after the delete.
         await Promise.all(linked.map((session) => reopenSession(session)));
+        try {
+          await deleteActivity(activity.id);
+        } catch (deleteError) {
+          // Put each session back exactly as it was (done, linked, its frozen photo).
+          await Promise.allSettled(linked.map((session) => updatePlannedSession(session.id,
+            { status: session.status, activity_id: session.activity_id, details: session.details })));
+          throw deleteError;
+        }
         if (linked.length) showToast(`Deleted · ${sessionName(linked[0])} is open again in your plan`);
         window.location.hash = "#/log";
       } catch (error) {

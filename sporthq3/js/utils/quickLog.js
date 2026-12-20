@@ -84,8 +84,15 @@ export async function doneInOneTap(session, { onChange = () => {} } = {}) {
   showToast(`Logged: ${sessionName(session)} · ${formatDuration(duration)}`, {
     actionLabel: "Undo",
     onAction: async () => {
-      await deleteActivity(saved.id);
+      // Reopen first, then delete (same order as deleting in the log form):
+      // a failure never leaves the session "done" with nothing behind it.
       await reopenSession(session);
+      try {
+        await deleteActivity(saved.id);
+      } catch (error) {
+        await completeSession(session, saved.id).catch(() => {}); // put it back as it was
+        throw error; // toast.js shows "Could not undo: …"
+      }
       onChange();
     },
   });
