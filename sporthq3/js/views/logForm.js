@@ -307,6 +307,9 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
     if (status.classList.contains("error")) showStatus(status, "", "");
   });
 
+  // The activity's id once it exists in the database: from the start for an
+  // edit, after the first save that got through for a new one.
+  let savedId = isEdit ? activity.id : null;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     // Every activity needs a duration (since switch day 2026-10-21 all of
@@ -321,8 +324,11 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
     saveButton.disabled = true;
     showStatus(status, "Saving…", "");
     try {
-      if (isEdit) result.activity.id = activity.id;
+      // Once the activity exists (an edit, or an earlier try that got halfway),
+      // save it as an update of that one: a retry never makes a duplicate.
+      if (savedId) result.activity.id = savedId;
       const saved = await saveActivity(result.activity, result.matchStats);
+      savedId = saved.id;
       saveLastSport(result.activity.sport);
 
       if (fromPlan) {
@@ -349,6 +355,8 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
       if (isEdit && saved.activity_date !== activity.activity_date) await moveLinkedSessions(saved);
       window.location.hash = "#/log"; // back to the list
     } catch (error) {
+      // The activity itself was saved, only its match card failed (storage.js).
+      if (error.savedActivity) savedId = error.savedActivity.id;
       showStatus(status, "Could not save: " + error.message, "error");
       saveButton.disabled = false;
     }

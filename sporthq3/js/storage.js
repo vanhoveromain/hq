@@ -140,7 +140,9 @@ export async function getActivity(id) {
 // null removes an existing card (e.g. a "match" changed into "training").
 //
 // Note: these are two separate saves. If the second one fails, the activity
-// is saved without its card; the error is shown and saving again fixes it.
+// is saved without its card. The error then carries the saved activity
+// (error.savedActivity), so the caller can save AGAIN as an update of that
+// same activity: saving it as new a second time would make a duplicate.
 export async function saveActivity(activity, matchStats) {
   const values = pick(activity, ACTIVITY_COLUMNS);
 
@@ -150,16 +152,23 @@ export async function saveActivity(activity, matchStats) {
   const { data: saved, error } = await query.select().single();
   if (error) throw error;
 
-  if (matchStats) {
-    // upsert = "insert, or update if a card for this activity already exists"
-    const { error: statsError } = await supabase
-      .from("match_stats")
-      .upsert({ activity_id: saved.id, ...pick(matchStats, MATCH_COLUMNS) });
-    if (statsError) throw statsError;
-  } else {
-    const { error: deleteError } = await supabase
-      .from("match_stats").delete().eq("activity_id", saved.id);
-    if (deleteError) throw deleteError;
+  try {
+    if (matchStats) {
+      // upsert = "insert, or update if a card for this activity already exists"
+      const { error: statsError } = await supabase
+        .from("match_stats")
+        .upsert({ activity_id: saved.id, ...pick(matchStats, MATCH_COLUMNS) });
+      if (statsError) throw statsError;
+    } else if (activity.id) {
+      // Only an existing activity can have an old card to remove
+      // (a new one has none: no request, so one less thing that can fail).
+      const { error: deleteError } = await supabase
+        .from("match_stats").delete().eq("activity_id", saved.id);
+      if (deleteError) throw deleteError;
+    }
+  } catch (statsError) {
+    statsError.savedActivity = saved;
+    throw statsError;
   }
   return saved;
 }
