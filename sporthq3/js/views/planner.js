@@ -865,19 +865,31 @@ function sessionCardHtml(session, today) {
     const circuits = circuitCount(details);
     bits.push(`${details.exercises.length} exercises${circuits ? ` · ${circuits} circuit${circuits === 1 ? "" : "s"}` : ""}`);
   }
-  if (details && details.target_duration_s) bits.push(formatDuration(details.target_duration_s));
-  if (details && details.target_distance_km) bits.push(`${Number(details.target_distance_km)} km`);
-  if (isCustomSession(session)) bits.push("custom");
+  // The plan's targets ("45:00 · 8 km").
+  const target = [];
+  if (details && details.target_duration_s) target.push(formatDuration(details.target_duration_s));
+  if (details && details.target_distance_km) target.push(`${Number(details.target_distance_km)} km`);
+  // Done (41 A4): what you logged replaces the targets on the main line; the
+  // plan only comes back as a quiet second line when it differs ("plan 45:00
+  // · 8 km"). It used to be "45:00 · 8 km · Logged: 47:00 · 8.1 km" (3 lines
+  // in a laptop column).
+  let planLine = "";
   if (session.status === "done" && session.activity) {
     const a = session.activity;
-    bits.push("Logged: " + [formatDuration(a.duration_s), a.distance_km != null ? formatKm(a.distance_km) : ""].filter(Boolean).join(" · "));
+    const logged = [formatDuration(a.duration_s), a.distance_km != null ? formatKm(a.distance_km) : ""].filter(Boolean);
+    bits.push(...logged);
+    if (target.length && target.join(" · ") !== logged.join(" · ")) planLine = "plan " + target.join(" · ");
+  } else {
+    bits.push(...target);
   }
+  if (isCustomSession(session)) bits.push("custom");
   const card = `
     <button type="button" class="plan-card status-${session.status} ${missed ? "is-missed" : ""}" data-session="${session.id}">
       ${sportBadge(session.sport, sportIcon)}
       <span class="activity-main">
         <span class="activity-title">${escapeHtml(sessionName(session))}</span>
         ${bits.length ? `<span class="muted small">${escapeHtml(bits.join(" · "))}</span>` : ""}
+        ${planLine ? `<span class="muted small">${escapeHtml(planLine)}</span>` : ""}
         ${missed ? `<span class="missed-tag small">Missed?</span>` : ""}
       </span>
       <span class="plan-status">${STATUS_ICON[session.status]}</span>
