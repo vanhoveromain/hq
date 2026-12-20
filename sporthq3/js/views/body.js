@@ -165,7 +165,13 @@ function readRange() {
 
 function drawChartCard(card, weighIns, target, refresh) {
   if (!weighIns.length) {
-    card.hidden = true;
+    // No weigh-in yet (41 B5): say what will show here and how to start,
+    // instead of hiding the card (the page looked unfinished).
+    card.hidden = false;
+    card.innerHTML = `
+      <h2>Trend</h2>
+      <p class="muted">Your weight trend shows here after your first weigh-ins.
+        Save today's weight above, then once a week.</p>`;
     return;
   }
   card.hidden = false;
@@ -279,13 +285,14 @@ async function drawPersonalBests(card) {
   card.innerHTML = `
     <h2>Personal bests</h2>
     <ul class="pb-list">${rows}</ul>
-    <p class="hint">Found in your ${runs.length} logged runs: a run counts for a distance if it's up to
-      ${Math.round((PB_RULES.maxRatio - 1) * 100)}% longer; "≈" = its time scaled to the exact distance by its pace.</p>
+    ${runs.length ? `<p class="hint">Found in your ${runs.length} logged runs: a run counts for a distance if it's up to
+      ${Math.round((PB_RULES.maxRatio - 1) * 100)}% longer; "≈" = its time scaled to the exact distance by its pace.</p>`
+      : `<p class="hint">Your bests fill in by themselves from the runs you log. Older records: add them by hand below.</p>`}
     ${otherManual.length ? `<h3 class="sheet-subtitle">Other records</h3><ul class="pb-list">${otherManual.map((pb) => `
       <li class="pb-row"><span class="pb-label">${escapeHtml(pb.label)}</span>
         <span><strong>${formatDuration(pb.time_s)}</strong> <span class="muted small">${Number(pb.distance_km)} km</span></span></li>`).join("")}</ul>` : ""}
     <details class="goal-edit">
-      <summary>Records added by hand (${manual.length})</summary>
+      <summary>${manual.length ? `Records added by hand (${manual.length})` : "Add a record by hand"}</summary>
       ${manual.length ? `<ul class="checklist">${manual.map((pb) => `
         <li><span>${escapeHtml(pb.label)} · <strong>${formatDuration(pb.time_s)}</strong>
           <span class="muted small">${pb.achieved_on ? escapeHtml(formatDayLabel(pb.achieved_on)) : ""}</span></span>
