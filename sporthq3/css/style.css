@@ -2107,3 +2107,11 @@ input[aria-invalid="true"]:focus, input[aria-invalid="true"]:focus-visible { out
    the file) beat ".sum-edit { position: absolute }", so on a laptop Edit sat
    at the top left, above the status pill. A more specific selector wins. */
 .race-sum > .sum-edit { position: absolute; }
+
+/* ---------- 42 F4. Could not load: one message + Try again ----------
+   Home: across both columns, above everything (phone: first). */
+.load-error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.load-error .status { margin: 0; flex: 1 1 220px; }
+.dash-error { order: 0; margin-bottom: var(--space-16); padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+@media (min-width: 900px) { .dash-error { grid-column: 1 / -1; } }

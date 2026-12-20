@@ -19,6 +19,7 @@ import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutO
 import { currentSeason } from "../utils/season.js?v=202612202316";
 import { blockWeek } from "./blocks.js?v=202612202316";
 import { icon } from "../utils/icons.js?v=202612202316";
+import { showLoadError } from "../utils/loadError.js?v=202612202316";
 import { doneInOneTap } from "../utils/quickLog.js?v=202612202316";
 import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "../utils/changeSession.js?v=202612202316";
 
@@ -37,6 +38,7 @@ import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "..
 export function render(container) {
   container.innerHTML = `
     <div class="dashboard">
+      <div class="dash-error" id="dash-error" hidden></div>
       <div class="dash-main">
         <section class="dash-hero" id="dash-hero">
           <div id="dash-today"><p>Loading…</p></div>
@@ -80,15 +82,19 @@ export function render(container) {
     const titleLink = event.target.closest(".dash-card, .dash-hero")?.querySelector("h2 a");
     if (titleLink) window.location.hash = titleLink.getAttribute("href");
   });
-  // Each card is its own little task; a failing one shows its error only.
-  const card = (el, task) => task().catch((error) => {
-    el.hidden = false;
-    el.innerHTML = `<p class="status error"></p>`;
-    el.querySelector(".status").textContent = "Could not load: " + error.message;
+  // Each card is its own little task; the others still work when one fails.
+  // A failing card is hidden and ONE message at the top says so, with "Try
+  // again" (42 F4: with no connection the same error showed in 9 cards).
+  // `alsoHide` = other cards the same task draws (drawWeek fills This week too).
+  const errorEl = $("#dash-error");
+  const card = (el, task, alsoHide = []) => task().catch((error) => {
+    [el, ...alsoHide].forEach((part) => { (part.closest(".dash-hero, .dash-card, .dash-tile") || part).hidden = true; });
+    if (!errorEl.hidden) return; // already showing (the first error's text is enough)
+    showLoadError(errorEl, "Could not load everything on Home: " + error.message, () => render(container));
   });
   card($("#dash-missed"), () => drawMissed($("#dash-missed"), today));
   card($("#dash-review"), () => drawReviewNudge($("#dash-review"), today));
-  card($("#dash-today"), () => drawWeek($("#dash-today"), $("#dash-week"), today, container));
+  card($("#dash-today"), () => drawWeek($("#dash-today"), $("#dash-week"), today, container), [$("#dash-week")]);
   card($("#dash-load"), () => drawLoad($("#dash-load"), $("#dash-load-notes"), today, container));
   // The block tile only shows when the race card doesn't already show the block.
   const race = card($("#dash-race"), () => drawRace($("#dash-race"), today, container));

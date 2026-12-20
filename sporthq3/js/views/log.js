@@ -11,6 +11,7 @@ import { formatDuration, formatHours, formatKm, formatSpeed, escapeHtml, numHtml
 import { sportBadge } from "../utils/plan.js?v=202612202316";
 import * as logForm from "./logForm.js?v=202612202316";
 import * as statsView from "./stats.js?v=202612202316";
+import { showLoadError } from "../utils/loadError.js?v=202612202316";
 
 const PAGE_SIZE = 30;
 const SEARCH_WAIT_MS = 350; // search once you stop typing for this long (not at every letter)
@@ -104,8 +105,15 @@ async function renderList(container) {
       // A full page means there may be more; a short page means we reached the end.
       moreButton.hidden = page.length < PAGE_SIZE;
     } catch (error) {
-      status.textContent = "Could not load activities: " + error.message;
-      status.className = "status error";
+      if (asked !== request) return;
+      if (!activities.length) {
+        // First page: the error replaces "Loading…" (42 F4: both showed at once).
+        showLoadError(listEl, "Could not load activities: " + error.message, reload);
+      } else {
+        // "Load more" failed: the list stays, the button can be tapped again.
+        status.textContent = "Could not load more activities: " + error.message;
+        status.className = "status error";
+      }
     }
     moreButton.disabled = false;
   }
