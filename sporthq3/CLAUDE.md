@@ -129,7 +129,8 @@
 41. "I'm not a designer" round 2 (2026-12-20, Rom asked for it with a before / after preview first; this time on the
     REAL screens, fake database): A1 race / block cards keep their own height on a phone, A2 Home laptop columns
     balanced, A3 log form "More…" chip, A4 planner done card = what you logged, B5–B8 empty states (Body, Home load,
-    Me / Home tiles, Races), C9 spacing tokens. Built on the draft (one commit each)
+    Me / Home tiles, Races), C9 spacing tokens. Built on the draft (one commit each), merged to main 2026-12-20
+    (version 202612202312, together with the save-flow fixes)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -207,6 +208,7 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
   margins left as they were on purpose (moving them would shift screens). Checked: 22 screens pixel-identical before
   / after C9. New CSS in a "Step 41" section at the END of style.css, one block per point. Seen in passing, not
   changed: Home's "Your week is done" review nudge also shows on a Sunday with nothing planned or logged.
+  Merged to main 2026-12-20 (version 202612202312).
 - 2026-12-20: save-flow fixes (no migration), from Claude's quick code review. 1) toast.js awaits the Undo action
   and catches its error once for every Undo: a failed Undo shows "Could not undo: …" (it failed silently before;
   one-tap Done and the auto-link Undo had no handling of their own). 2) No duplicate activity on retry: the log

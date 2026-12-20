@@ -5,14 +5,14 @@
 import {
   listWeighIns, saveWeighIn, deleteWeighIn, getSettings, saveWeightGoal,
   listRunsWithTimes, listPersonalBests, savePersonalBest, deletePersonalBest,
-} from "../storage.js?v=202612201844";
-import { PB_DISTANCES, PB_RULES, WEIGHT_TREND_POINTS } from "../rules.js?v=202612201844";
-import { todayISO, addDays, formatDayLabel } from "../utils/dates.js?v=202612201844";
-import { escapeHtml, formatDuration, parseDuration, formatSpeed, numHtml } from "../utils/format.js?v=202612201844";
-import { autoPersonalBests, distanceKeyOf, weightTrend } from "../utils/body.js?v=202612201844";
-import { drawWeightChart } from "../utils/weightChart.js?v=202612201844";
-import { showToast } from "../utils/toast.js?v=202612201844";
-import { icon } from "../utils/icons.js?v=202612201844";
+} from "../storage.js?v=202612202312";
+import { PB_DISTANCES, PB_RULES, WEIGHT_TREND_POINTS } from "../rules.js?v=202612202312";
+import { todayISO, addDays, formatDayLabel } from "../utils/dates.js?v=202612202312";
+import { escapeHtml, formatDuration, parseDuration, formatSpeed, numHtml } from "../utils/format.js?v=202612202312";
+import { autoPersonalBests, distanceKeyOf, weightTrend } from "../utils/body.js?v=202612202312";
+import { drawWeightChart } from "../utils/weightChart.js?v=202612202312";
+import { showToast } from "../utils/toast.js?v=202612202312";
+import { icon } from "../utils/icons.js?v=202612202312";
 
 const RANGE_KEY = "sporthq3.weightRange";
 const RANGES = [

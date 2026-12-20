@@ -6,21 +6,21 @@ import {
   listWeighIns, getSettings, listMatchesBetween, listShoes, getShoeDistances,
   listRacesBetween, getMutedWarnings, updatePlannedSession, getWeekReview,
   getTrainingBlock, listPersonalBests,
-} from "../storage.js?v=202612201844";
-import { checkTrainingRules, sportIcon, shoeStatus, LOAD_RULES, isRaceMode } from "../rules.js?v=202612201844";
-import { todayISO, addDays, startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612201844";
-import { escapeHtml, formatDuration, formatHours, formatSpeed, numHtml } from "../utils/format.js?v=202612201844";
-import { circuitCount } from "../utils/circuits.js?v=202612201844";
-import { overview } from "../utils/stats.js?v=202612201844";
-import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds } from "../utils/plan.js?v=202612201844";
-import { weekLoadNotes } from "../utils/load.js?v=202612201844";
-import { showToast } from "../utils/toast.js?v=202612201844";
-import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612201844";
-import { currentSeason } from "../utils/season.js?v=202612201844";
-import { blockWeek } from "./blocks.js?v=202612201844";
-import { icon } from "../utils/icons.js?v=202612201844";
-import { doneInOneTap } from "../utils/quickLog.js?v=202612201844";
-import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "../utils/changeSession.js?v=202612201844";
+} from "../storage.js?v=202612202312";
+import { checkTrainingRules, sportIcon, shoeStatus, LOAD_RULES, isRaceMode } from "../rules.js?v=202612202312";
+import { todayISO, addDays, startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612202312";
+import { escapeHtml, formatDuration, formatHours, formatSpeed, numHtml } from "../utils/format.js?v=202612202312";
+import { circuitCount } from "../utils/circuits.js?v=202612202312";
+import { overview } from "../utils/stats.js?v=202612202312";
+import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds } from "../utils/plan.js?v=202612202312";
+import { weekLoadNotes } from "../utils/load.js?v=202612202312";
+import { showToast } from "../utils/toast.js?v=202612202312";
+import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612202312";
+import { currentSeason } from "../utils/season.js?v=202612202312";
+import { blockWeek } from "./blocks.js?v=202612202312";
+import { icon } from "../utils/icons.js?v=202612202312";
+import { doneInOneTap } from "../utils/quickLog.js?v=202612202312";
+import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "../utils/changeSession.js?v=202612202312";
 
 // Home layout (step 17c, "Today first"):
 //   1. Today hero (violet): today's sessions with one big button, and the

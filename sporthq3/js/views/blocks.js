@@ -6,14 +6,14 @@
 import {
   listTrainingBlocks, getTrainingBlock, saveTrainingBlock, deleteTrainingBlock, listActivitiesBetween,
   listWeekReviews,
-} from "../storage.js?v=202612201844";
-import { SPORTS, RACE_STATUSES, sportIcon } from "../rules.js?v=202612201844";
-import { todayISO, formatDayLabel, startOfWeek, formatWeekLabel } from "../utils/dates.js?v=202612201844";
-import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612201844";
-import { showToast } from "../utils/toast.js?v=202612201844";
-import { askConfirm } from "../utils/confirm.js?v=202612201844";
-import { icon } from "../utils/icons.js?v=202612201844";
-import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612201844";
+} from "../storage.js?v=202612202312";
+import { SPORTS, RACE_STATUSES, sportIcon } from "../rules.js?v=202612202312";
+import { todayISO, formatDayLabel, startOfWeek, formatWeekLabel } from "../utils/dates.js?v=202612202312";
+import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612202312";
+import { showToast } from "../utils/toast.js?v=202612202312";
+import { askConfirm } from "../utils/confirm.js?v=202612202312";
+import { icon } from "../utils/icons.js?v=202612202312";
+import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612202312";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderBlock(container, null);
