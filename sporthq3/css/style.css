@@ -2101,3 +2101,9 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 .field-error { margin: var(--space-4) 0 0; font-size: 0.85rem; font-weight: 500; color: var(--error); }
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--error); }
 input[aria-invalid="true"]:focus, input[aria-invalid="true"]:focus-visible { outline-color: var(--error); border-color: var(--error); }
+
+/* ---------- 42 F2. Race / block summary: "Edit" back in its corner ----------
+   The 39 tap-area rule (".small-button { position: relative }", further down
+   the file) beat ".sum-edit { position: absolute }", so on a laptop Edit sat
+   at the top left, above the status pill. A more specific selector wins. */
+.race-sum > .sum-edit { position: absolute; }
