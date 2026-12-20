@@ -2057,3 +2057,11 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 @media (max-width: 999px) {
   .card-grid:has(.race-card), .card-grid:has(.block-card) { grid-auto-rows: auto; }
 }
+
+/* ---------- 41 A2. Home on a laptop: the two columns about the same height ----------
+   The tiles moved to the left column, under This week (dashboard.js), and
+   sit on one row there (4 or 5 tiles side by side); the right column keeps
+   the next race and the training load. Phone order unchanged. */
+@media (min-width: 900px) {
+  .dash-main .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+}

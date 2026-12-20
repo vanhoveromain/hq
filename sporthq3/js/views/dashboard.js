@@ -52,9 +52,8 @@ export function render(container) {
           <div id="dash-load-notes"></div>
         </div>
         <section class="card dash-card" id="dash-week"><p class="muted">Loading…</p></section>
-      </div>
-      <div class="dash-side">
-        <section class="card dash-card dash-race" id="dash-race" hidden></section>
+        <!-- The tiles sit under This week on a laptop (41 A2): the left column was
+             half as tall as the right one. Phone: CSS order, unchanged. -->
         <div class="dash-tiles">
           <a class="dash-tile" id="tile-block" hidden></a>
           <a class="dash-tile" id="tile-weight" hidden></a>
@@ -62,8 +61,11 @@ export function render(container) {
           <a class="dash-tile" id="tile-shoes" hidden></a>
           <a class="dash-tile" id="tile-pb" hidden></a>
         </div>
-        <!-- In the right column on a laptop (28b), so the left one (Today + This week)
-             fits one screen; on a phone CSS order puts it after This week, as before. -->
+      </div>
+      <div class="dash-side">
+        <section class="card dash-card dash-race" id="dash-race" hidden></section>
+        <!-- In the right column on a laptop (28b), so the left one (Today + This week
+             + tiles) fits one screen; on a phone CSS order puts it after This week. -->
         <section class="card dash-card" id="dash-load"><p class="muted">Loading…</p></section>
       </div>
     </div>
