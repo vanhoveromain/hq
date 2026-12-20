@@ -126,6 +126,10 @@
     questions, 40c deletes (+ Retire / Archive instead), 40d Save anyway / Replace / Not run / Remove routine / Clear
     session, 40e weigh-in, PB record and Remove from plan = Undo toast instead of a question, 40f docs. Built on the
     draft (one commit each), merged to main 2026-12-16 (version 202612161734)
+41. "I'm not a designer" round 2 (2026-12-20, Rom asked for it with a before / after preview first; this time on the
+    REAL screens, fake database): A1 race / block cards keep their own height on a phone, A2 Home laptop columns
+    balanced, A3 log form "More…" chip, A4 planner done card = what you logged, B5–B8 empty states (Body, Home load,
+    Me / Home tiles, Races), C9 spacing tokens. Built on the draft (one commit each)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -180,6 +184,29 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-20: "I'm not a designer" round 2 (41; no migration). Reviewed on the REAL screens this time: a fake
+  in-memory database stands in for hq-home/auth.js (Playwright serves a mock /_hq/auth.js with made-up data; nothing
+  committed, no login, no real data), phone 390px / laptop 1000 + 1280px, light / dark, full and empty data. Rom saw
+  before / after screenshots before the merge. A1 phone: race / block card grids used grid-auto-rows 1fr on ONE
+  column, so every card took the tallest card's height (empty bottom halves); equal heights now only >= 1000px
+  (cards side by side). A2 Home laptop: the tiles moved from .dash-side to .dash-main under This week (dashboard.js;
+  phone order unchanged, CSS order), the right column keeps race + training load; tiles = one row from 1200px
+  (auto-fit, min 128px), 2 per row below (at 1000px 4 in a row cut "Season 2026–27"). Left column still fits one
+  screen (28b's aim). A3 log form "More…": the frame of a type chip (40px, border, white) with violet text (it had
+  half of the .chip-button look). A4 planner done card: the main line = what you logged ("47:00 · 8.1 km", no
+  "Logged:" prefix), a second line "plan 45:00 · 8 km" only when the plan differs; before it was
+  "45:00 · 8 km · Logged: 47:00 · 8.1 km" (3 lines in a laptop column). B5 Body: no weigh-in = a Trend card that says
+  what comes there and how to start (was hidden); PB hint "Found in your 0 logged runs…" = "Your bests fill in by
+  themselves from the runs you log…"; "Records added by hand (0)" = "Add a record by hand". B6 Home training load with
+  nothing logged in 8 weeks and nothing planned = one line + "Log a session" (was 0h / avg 0h / 8 empty columns).
+  B7 Home / Me tiles: an odd LAST visible tile spans the row (`:nth-child(odd of :not([hidden]))` +
+  `:nth-last-child(1 of :not([hidden]))`; not on Home's one-row laptop tiles). B8 Races with no race at all: "No
+  races yet…" + an inline "Add a race" button (the existing text stays when races exist but none is upcoming).
+  C9 spacing tokens --space-4 … --space-64 (the HQ brand's 4px scale: 4/8/12/16/20/24/32/40/48/64) in :root; every
+  on-scale gap / padding / margin value (383) now uses them; off-scale values (2, 6, 10, 14, 18px…) and negative
+  margins left as they were on purpose (moving them would shift screens). Checked: 22 screens pixel-identical before
+  / after C9. New CSS in a "Step 41" section at the END of style.css, one block per point. Seen in passing, not
+  changed: Home's "Your week is done" review nudge also shows on a Sunday with nothing planned or logged.
 - 2026-12-20: save-flow fixes (no migration), from Claude's quick code review. 1) toast.js awaits the Undo action
   and catches its error once for every Undo: a failed Undo shows "Could not undo: …" (it failed silently before;
   one-tap Done and the auto-link Undo had no handling of their own). 2) No duplicate activity on retry: the log
