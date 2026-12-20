@@ -180,6 +180,15 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-20: save-flow fixes (no migration), from Claude's quick code review. 1) toast.js awaits the Undo action
+  and catches its error once for every Undo: a failed Undo shows "Could not undo: …" (it failed silently before;
+  one-tap Done and the auto-link Undo had no handling of their own). 2) No duplicate activity on retry: the log
+  form keeps the activity's id once it exists (savedId), so Save after a half-failed save (match card, or ticking
+  the planned session) updates that activity; saveActivity's error carries error.savedActivity when only the match
+  card failed; a NEW activity no longer sends the "delete its match card" request. 3) Deleting an activity (log
+  form) and one-tap Done's Undo reopen the planned session FIRST, then delete; if the delete fails the session is
+  put back as it was (done, linked, frozen details). Rom tested each one locally (DevTools offline / blocked
+  requests). Merged to main 2026-12-20 (version 202612201844).
 - 2026-12-16: "are you sure?" round (40; no migration). RULE: never call window.confirm() in this app; use
   js/utils/confirm.js. askConfirm({ title, message, confirmLabel, danger, cancelLabel }) -> true / false;
   askChoice({ title, message, choices: [{ value, label, kind: "primary" | "danger" | "secondary" }], cancelLabel })
