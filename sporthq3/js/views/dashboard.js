@@ -348,6 +348,16 @@ async function drawLoad(el, notesEl, today, container) {
     ? ` <span class="unit">/ ${escapeHtml(formatHours(planned.seconds))}</span>` : ""}`;
   notesEl.innerHTML = notes.map((note) => `<p class="card dash-note status warning small">${icon("trending-up")} ${escapeHtml(note)}</p>`).join("");
 
+  // Nothing logged in the last 8 weeks and nothing planned (41 B6): one line
+  // and a way to start, instead of "0h done", "avg 0h" and 8 empty columns.
+  if (!activities.length && !planned.seconds) {
+    el.innerHTML = `
+      <div class="dash-head"><h2><a href="#/log/stats">Training load</a></h2></div>
+      <p class="muted">No sessions logged in the last ${LOAD_WEEKS} weeks. Your weekly hours build up here as you log.</p>
+      <a class="button small-button" href="#/log/new">Log a session</a>`;
+    return;
+  }
+
   el.innerHTML = `
     <div class="dash-head">
       <h2><a href="#/log/stats">Training load</a></h2>
