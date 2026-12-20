@@ -2065,9 +2065,10 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 
 /* ---------- 41 A2. Home on a laptop: the two columns about the same height ----------
    The tiles moved to the left column, under This week (dashboard.js), and
-   sit on one row there (4 or 5 tiles side by side); the right column keeps
-   the next race and the training load. Phone order unchanged. */
-@media (min-width: 900px) {
+   sit on one row there from 1200px (4 or 5 tiles side by side; below that
+   they were too narrow: 2 per row, as before); the right column keeps the
+   next race and the training load. Phone order unchanged. */
+@media (min-width: 1200px) {
   .dash-main .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
 }
 
@@ -2085,7 +2086,7 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
    so 3 or 5 visible tiles left a hole next to the last one. "of :not([hidden])"
    counts only the tiles you can see. */
 .dash-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
-/* Home on a laptop: one row of tiles (41 A2), nothing to fill */
-@media (min-width: 900px) {
+/* Home on a wide laptop: one row of tiles (41 A2), nothing to fill */
+@media (min-width: 1200px) {
   .dash-main .dash-tile { grid-column: auto; }
 }
