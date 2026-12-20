@@ -2090,3 +2090,14 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 @media (min-width: 1200px) {
   .dash-main .dash-tile { grid-column: auto; }
 }
+
+/* ======================================================================
+   Step 42: fixes from the "criticize my app" review (2026-12-20).
+   ====================================================================== */
+
+/* ---------- 42 F1. Log form: the message sits under the box to fix ----------
+   Red text + a red border on the box (not colour alone: the message says
+   what is wrong, and screen readers hear "invalid"). */
+.field-error { margin: var(--space-4) 0 0; font-size: 0.85rem; font-weight: 500; color: var(--error); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--error); }
+input[aria-invalid="true"]:focus, input[aria-invalid="true"]:focus-visible { outline-color: var(--error); border-color: var(--error); }

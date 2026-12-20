@@ -315,8 +315,13 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
     // Every activity needs a duration (since switch day 2026-10-21 all of
     // them have one, imported ones included), so the training load is complete.
     const result = readForm(form);
+    clearFieldError(form);
     if (result.error) {
-      showStatus(status, result.error, "error");
+      // 42 F1: the message goes right under the box that needs fixing, and the
+      // cursor moves there (the status line sits below the screen on a phone,
+      // behind the Save bar, so Save looked like it did nothing).
+      if (result.field && form.elements[result.field]) showFieldError(form, result.field, result.error);
+      else showStatus(status, result.error, "error");
       return;
     }
 
@@ -507,7 +512,7 @@ function readForm(form) {
   const type = getSessionType(sport.key, f.session_type.value);
   const shows = (field) => sport.fields.includes(field);
 
-  if (!f.activity_date.value) return { error: "Please pick a date." };
+  if (!f.activity_date.value) return { error: "Please pick a date.", field: "activity_date" };
 
   const number = (input) => (input.value === "" ? null : Number(input.value));
 
@@ -517,16 +522,16 @@ function readForm(form) {
   if (type && type.matchCard) {
     const minutes = number(f.minutes_played);
     if (minutes === null || !Number.isInteger(minutes) || minutes < 0 || minutes > 200) {
-      return { error: "Please fill in minutes played (a whole number, 0 to 200)." };
+      return { error: "Please fill in minutes played (a whole number, 0 to 200).", field: "minutes_played" };
     }
     duration = minutes > 0 ? minutes * 60 : null;
   } else {
     if (f.duration.value.trim() === "") {
-      return { error: 'Please fill in the duration, e.g. "45:00" or "1:02:30".' };
+      return { error: 'Please fill in the duration, e.g. "45:00" or "1:02:30".', field: "duration" };
     }
     duration = parseDuration(f.duration.value);
     if (!duration) {
-      return { error: 'Duration not understood. Try "45:00" or "1:02:30".' };
+      return { error: 'Duration not understood. Try "45:00" or "1:02:30".', field: "duration" };
     }
   }
 
@@ -534,8 +539,10 @@ function readForm(form) {
   const distance = shows("distance") ? parseDecimal(f.distance_km.value) : null;
   const elevation = shows("elevation") ? number(f.elevation_m) : null;
   const stairs = shows("stairs") ? number(f.stairs_climbed) : null;
-  if ([distance, elevation, stairs].some((n) => n !== null && (Number.isNaN(n) || n < 0))) {
-    return { error: "Distance, D+ and stairs must be positive numbers." };
+  const badNumber = [["distance_km", distance], ["elevation_m", elevation], ["stairs_climbed", stairs]]
+    .find(([, n]) => n !== null && (Number.isNaN(n) || n < 0));
+  if (badNumber) {
+    return { error: "Distance, D+ and stairs must be positive numbers.", field: badNumber[0] };
   }
 
   const chosenRpe = form.querySelector('input[name="rpe"]:checked');
@@ -706,4 +713,32 @@ async function offerAddToCatalogue(planned, workout) {
     window.alert("Could not add it to the catalogue: " + error.message);
     return "";
   }
+}
+
+
+// ---------- 42 F1: a message under the box that needs fixing ----------
+// aria-invalid + aria-describedby let a screen reader say "invalid entry" and
+// read the message when the cursor lands in the box. The message goes when
+// you type in the box again, or at the next Save.
+function showFieldError(form, name, message) {
+  const input = form.elements[name];
+  const note = document.createElement("p");
+  note.className = "field-error";
+  note.id = `${input.id || name}-error`;
+  note.textContent = message;
+  input.insertAdjacentElement("afterend", note);
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-describedby", note.id);
+  input.focus({ preventScroll: true });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  input.addEventListener("input", () => clearFieldError(form), { once: true });
+}
+
+function clearFieldError(form) {
+  form.querySelectorAll(".field-error").forEach((note) => note.remove());
+  form.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  });
 }
