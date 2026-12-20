@@ -25,9 +25,16 @@ export function showToast(message, { actionLabel, onAction, seconds = 6 } = {}) 
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = actionLabel;
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       dismiss(toast);
-      onAction();
+      // Catch here, once, for every Undo: without it a failed Undo (e.g. no
+      // internet) did nothing and said nothing. An Undo that already shows
+      // its own message (catches its own error) is not affected.
+      try {
+        await onAction();
+      } catch (error) {
+        showToast(`Could not ${actionLabel.toLowerCase()}: ${error.message}`);
+      }
     });
     toast.appendChild(button);
   }
