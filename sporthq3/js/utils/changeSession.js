@@ -12,13 +12,13 @@
 // The two pickers (sport, then a session of that sport) are also used by the
 // planner's "+" (pickSessionToAdd), so both look the same.
 
-import { listSessionTemplates, updatePlannedSession } from "../storage.js?v=202612202312";
-import { SPORTS, sportIcon, sportLabel } from "../rules.js?v=202612202312";
-import { sessionName, isCustomSession, isPlainSession } from "./plan.js?v=202612202312";
-import { openSheet } from "./sheet.js?v=202612202312";
-import { showToast } from "./toast.js?v=202612202312";
-import { askConfirm } from "./confirm.js?v=202612202312";
-import { escapeHtml } from "./format.js?v=202612202312";
+import { listSessionTemplates, updatePlannedSession } from "../storage.js?v=202612202316";
+import { SPORTS, sportIcon, sportLabel } from "../rules.js?v=202612202316";
+import { sessionName, isCustomSession, isPlainSession } from "./plan.js?v=202612202316";
+import { openSheet } from "./sheet.js?v=202612202316";
+import { showToast } from "./toast.js?v=202612202316";
+import { askConfirm } from "./confirm.js?v=202612202316";
+import { escapeHtml } from "./format.js?v=202612202316";
 
 // What a change touches (and what Undo puts back).
 const KIND_FIELDS = ["template_id", "sport", "session_type", "title", "details"];

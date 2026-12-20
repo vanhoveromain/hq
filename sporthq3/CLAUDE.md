@@ -190,6 +190,7 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
   dashboard.js drawReviewNudge now also loads that week's planned sessions and activities (with the review, in
   parallel) and shows no nudge when both are empty. Skipped sessions still count as planned (a week you planned and
   skipped is worth a look back). Checked on the fake database: empty week = no nudge, full week = nudge.
+  Merged to main 2026-12-20 (version 202612202316).
 - 2026-12-20: "I'm not a designer" round 2 (41; no migration). Reviewed on the REAL screens this time: a fake
   in-memory database stands in for hq-home/auth.js (Playwright serves a mock /_hq/auth.js with made-up data; nothing
   committed, no login, no real data), phone 390px / laptop 1000 + 1280px, light / dark, full and empty data. Rom saw
