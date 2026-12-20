@@ -2065,3 +2065,12 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
 @media (min-width: 900px) {
   .dash-main .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
 }
+
+/* ---------- 41 A3. Log form: "More…" has the frame of the type chips ----------
+   It picked up half of the .chip-button look (grey box, 44px tall) next to
+   40px white type chips. Same frame as its row now; violet text says
+   "this opens more" rather than "this is a type". */
+.chip-button.more-chip {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--accent); font-size: 0.9rem; font-weight: 600;
+}
