@@ -2044,3 +2044,16 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
   .button.confirm-danger:hover { filter: brightness(1.08); }
   .button.confirm-cancel:hover { background: var(--hover-bg); color: var(--text); }
 }
+
+/* ======================================================================
+   Step 41: "I'm not a designer" round 2 (2026-12-20), from the review of
+   the real screens on a fake database. One block per point (A1–B8).
+   ====================================================================== */
+
+/* ---------- 41 A1. Phone: race / block cards keep their own height ----------
+   On a phone the grid has one column, so "every row as tall as the tallest
+   card" stretched every card to the biggest one (an empty bottom half).
+   Equal heights only where cards sit side by side (laptop). */
+@media (max-width: 999px) {
+  .card-grid:has(.race-card), .card-grid:has(.block-card) { grid-auto-rows: auto; }
+}
