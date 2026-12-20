@@ -2074,3 +2074,13 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible), summary:focus:not
   min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--accent); font-size: 0.9rem; font-weight: 600;
 }
+
+/* ---------- 41 B7. Tiles: an odd last tile takes the whole row ----------
+   Home and Me show 2 tiles per row and hide the ones with nothing to say,
+   so 3 or 5 visible tiles left a hole next to the last one. "of :not([hidden])"
+   counts only the tiles you can see. */
+.dash-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
+/* Home on a laptop: one row of tiles (41 A2), nothing to fill */
+@media (min-width: 900px) {
+  .dash-main .dash-tile { grid-column: auto; }
+}
