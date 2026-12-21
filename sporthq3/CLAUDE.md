@@ -135,6 +135,10 @@
     errors under the box + cursor there, F2 summary Edit in its corner (laptop), F3 tab bar first for the keyboard,
     F4 one "could not load" message with Try again. Built on the draft (one commit each), merged to main 2026-12-20
     (version 202612202336)
+43. Empty states, the rest (2026-12-21; a parallel draft "41" was merged with main, main's 41 / 42 kept): 43a Home
+    Weight / Shoes empty tiles, 43b Me tiles Loading… first (were "No weigh-in yet" while loading), 43c "Loading…"
+    waits 400 ms, 43d Races "No race coming up" card when there are races but none upcoming. Built on the draft
+    (one commit), before / after preview page
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -189,6 +193,19 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-21: empty states, the rest (43; no migration). RULE: "nothing saved yet" is never a hidden tile, and never
+  shown while still loading or after a failed load. dashboard.js emptyTile(el, { href, iconName, label, prompt }) =
+  a dashed, flat tile (.dash-tile.is-empty) with one violet line saying what to do ("Add your first weigh-in ›")
+  that opens the screen where you do it; used on Home (Weight, Shoes) and Me (Body & goals, Shoes, Training blocks:
+  "Plan your next block"). drawShoes returns false when no pair is in use (callers choose the empty tile). Home's
+  Season, 10k and Block tiles stay hidden when empty (not every athlete plays football / has a 10k time; the block
+  shows on the race card). Me tiles start as "Loading…" and show "Could not load" on an error. Races: races saved
+  but none upcoming = a dashed card "No race coming up" + Add a race (text adapts when ideas exist; no race at all
+  keeps 41 B8). .empty-state = bold line + muted explanation (max 46ch) + optional button; no decorative icon.
+  Every "Loading…" has class .loading (+ role="status"): it fades in after 400 ms, so a quick screen never flashes
+  the word. Process note: a second session had built its own 41 / 42 on main meanwhile; the draft took main as is
+  (merge, main wins) and only the parts main didn't have were redone as 43. Checked on the preview page (empty.html
+  in the before / after artifact; light / dark, 390px / 1100px); the real screens need Rom's login.
 - 2026-12-20: review fixes (42; no migration), from Claude's "criticize my app" review (fake database, 1440 / 768 /
   390 / 320px, light / dark). F1 log form: readForm's errors carry `field`; the message is a .field-error under that
   box (aria-invalid + aria-describedby), the cursor moves there and the box scrolls to the middle of the screen; it
