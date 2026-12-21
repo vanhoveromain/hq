@@ -12,7 +12,7 @@ import { todayISO, addDays, startOfWeek, formatDayLabel } from "../utils/dates.j
 import { escapeHtml, formatDuration, formatHours, formatSpeed, numHtml } from "../utils/format.js?v=202612211516";
 import { circuitCount } from "../utils/circuits.js?v=202612211516";
 import { overview } from "../utils/stats.js?v=202612211516";
-import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds } from "../utils/plan.js?v=202612211516";
+import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds, usualDurations } from "../utils/plan.js?v=202612211516";
 import { weekLoadNotes } from "../utils/load.js?v=202612211516";
 import { showToast } from "../utils/toast.js?v=202612211516";
 import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612211516";
@@ -353,14 +353,17 @@ async function drawLoad(el, notesEl, today, container) {
   const runKm = weeks[weeks.length - 1].activities.filter((a) => a.sport === "running")
     .reduce((total, a) => total + Number(a.distance_km || 0), 0);
   const noTime = weeks[weeks.length - 1].activities.filter((a) => a.duration_s == null).length;
-  const planned = plannedSeconds(sessions);
+  // Sessions without a planned time count with your usual time for that kind
+  // of session, from the weeks before this one (45a).
+  const planned = plannedSeconds(sessions, usualDurations(weeks.slice(0, -1).flatMap((week) => week.activities)));
+  const about = planned.estimated ? "≈ " : "";
   // Big jump / race week notes (same check as the planner).
   const notes = weekLoadNotes({
     sessions, activities: weeks[weeks.length - 1].activities, races,
     previousActivities: weeks.slice(-1 - LOAD_RULES.averageWeeks, -1).flatMap((week) => week.activities),
   });
   container.querySelector("#strip-load").innerHTML = `${numHtml(formatHours(thisWeek.seconds))}${planned.seconds
-    ? ` <span class="unit">/ ${escapeHtml(formatHours(planned.seconds))}</span>` : ""}`;
+    ? ` <span class="unit">/ ${about}${escapeHtml(formatHours(planned.seconds))}</span>` : ""}`;
   notesEl.innerHTML = notes.map((note) => `<p class="card dash-note status warning small">${icon("trending-up")} ${escapeHtml(note)}</p>`).join("");
 
   // Nothing logged in the last 8 weeks and nothing planned (41 B6): one line
@@ -379,7 +382,7 @@ async function drawLoad(el, notesEl, today, container) {
       <p class="small muted">avg ${numHtml(formatHours(average))}</p>
     </div>
     <p class="dash-load-total">${numHtml(formatHours(thisWeek.seconds))} <span class="unit">done</span>
-      ${planned.seconds ? `<span class="dash-load-planned">· ${numHtml(formatHours(planned.seconds))} <span class="unit">planned</span></span>` : ""}</p>
+      ${planned.seconds ? `<span class="dash-load-planned">· ${about ? `<span class="unit">≈</span> ` : ""}${numHtml(formatHours(planned.seconds))} <span class="unit">planned</span></span>` : ""}</p>
     <div class="stat-grid dash-load-stats">
       <div><strong>${numHtml(thisWeek.sessions)}</strong><span class="muted small">sessions</span></div>
       <div><strong>${numHtml(runKm.toLocaleString("en-GB", { maximumFractionDigits: 1 }))}</strong><span class="muted small">km run</span></div>
@@ -388,6 +391,7 @@ async function drawLoad(el, notesEl, today, container) {
     </div>
     ${loadChartHtml(weeks.map((week) => ({ monday: week.monday, seconds: secondsOf(week) })), monday, planned.seconds)}
     ${noTime ? `<p class="hint">${noTime} session${noTime === 1 ? "" : "s"} this week without a duration (not in the hours).</p>` : ""}
+    ${planned.estimated ? `<p class="hint">Planned hours: ${planned.estimated} session${planned.estimated === 1 ? "" : "s"} without a planned time ${planned.estimated === 1 ? "counts" : "count"} with your usual time for that kind of session.</p>` : ""}
     ${planned.missing ? `<p class="hint">${planned.missing} planned session${planned.missing === 1 ? "" : "s"} without a duration (not in the planned hours).</p>` : ""}
   `;
 }

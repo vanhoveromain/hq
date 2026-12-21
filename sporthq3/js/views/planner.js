@@ -17,7 +17,7 @@ import { escapeHtml, formatDuration, formatHours, formatKm, formatExercise, numH
 import { withCircuits, groupLines, totalSets, circuitCount } from "../utils/circuits.js?v=202612211516";
 import {
   sessionName, sessionDetails, reopenSession, calendarItems, daySummary,
-  isCustomSession, isPlainSession, canAdjustSession, addToCatalogue, sportBadge, racesNotPlanned, plannedSeconds,
+  isCustomSession, isPlainSession, canAdjustSession, addToCatalogue, sportBadge, racesNotPlanned, plannedSeconds, usualDurations,
 } from "../utils/plan.js?v=202612211516";
 import { overview } from "../utils/stats.js?v=202612211516";
 import { weekLoadNotes } from "../utils/load.js?v=202612211516";
@@ -167,6 +167,7 @@ async function drawWeek(container, monday) {
   let warnings = [];    // training-rule warnings touching this week (muted ones included)
   let muted = [];       // warning texts marked "my normal pattern"
   let loadNotes = [];   // "big jump" / "race week" notes (16f)
+  let usual = {};       // your usual time per kind of session (45a), for the planned hours
   let shownWarnings = null; // warnings already seen (to pop up only new ones)
   const active = () => warnings.filter((w) => !w.muted);
 
@@ -193,6 +194,7 @@ async function drawWeek(container, monday) {
       warnings = checkTrainingRules(calendarItems(allSessions, allActivities, allRaces), muted)
         .filter((w) => w.days.some(inWeek));
       loadNotes = weekLoadNotes({ sessions, activities, previousActivities, races });
+      usual = usualDurations(previousActivities);
       drawDays();
       announceNewWarnings();
     } catch (error) {
@@ -249,12 +251,14 @@ async function drawWeek(container, monday) {
     // The stat strip: done / planned, hours done / planned, warnings.
     const counted = sessions.filter((s) => s.status !== "cancelled");
     const done = counted.filter((s) => s.status === "done").length;
-    const planned = plannedSeconds(sessions).seconds;
+    // Sessions without a planned time count with your usual time (45a), from the 4 weeks before.
+    const plannedTotal = plannedSeconds(sessions, usual);
+    const planned = plannedTotal.seconds;
     const count = active().length;
     container.querySelector("#strip-done").innerHTML = counted.length
       ? `${numHtml(done)}<span class="num of"> / ${counted.length}</span>` : numHtml("–");
     container.querySelector("#strip-load").innerHTML = `${numHtml(formatHours(overview(activities).seconds))}${planned
-      ? ` <span class="unit">/ ${escapeHtml(formatHours(planned))}</span>` : ""}`;
+      ? ` <span class="unit" title="${plannedTotal.estimated ? `Includes ${plannedTotal.estimated} session(s) counted with your usual time` : ""}">/ ${plannedTotal.estimated ? "≈ " : ""}${escapeHtml(formatHours(planned))}</span>` : ""}`;
     const warningsButton = container.querySelector("#strip-warnings");
     container.querySelector("#strip-warnings-count").innerHTML = numHtml(count);
     warningsButton.classList.toggle("is-warning", count > 0);

@@ -164,16 +164,44 @@ export function daySummary(day, sessions, activities, iconOf) {
 
 // A week's planned hours (17c, also the planner's stat strip in 20a): the
 // recipe's target time of every session not cancelled; a done session
-// without a target counts with its logged time.
-//   -> { seconds, missing: how many sessions had neither }
-export function plannedSeconds(sessions) {
+// without a target counts with its logged time. A session with neither
+// (team training, a match, "just a run"…) counts with your USUAL time for
+// that kind of session (45a), when `usual` knows one (see usualDurations).
+//   -> { seconds, estimated: how many were guessed that way,
+//        missing: how many had nothing at all }
+export function plannedSeconds(sessions, usual = null) {
   let seconds = 0;
+  let estimated = 0;
   let missing = 0;
   for (const s of sessions.filter((x) => x.status !== "cancelled")) {
     const details = sessionDetails(s);
     const time = (details && details.target_duration_s) || (s.activity && s.activity.duration_s) || 0;
+    const guess = !time && usual ? usualDurationOf(usual, s.sport, s.session_type) : 0;
     if (time) seconds += time;
+    else if (guess) { seconds += guess; estimated += 1; }
     else missing += 1;
   }
-  return { seconds, missing };
+  return { seconds, estimated, missing };
+}
+
+// Your usual time per kind of session (45a), from logged activities:
+// the MEDIAN duration (the middle one, so one very long or short session
+// doesn't pull it) per "sport|type", and per sport as a fallback.
+//   usualDurations(activities) -> { "football|team_training": 4200, "football": 4200, … }
+export function usualDurations(activities) {
+  const groups = {};
+  for (const a of activities) {
+    if (!a.duration_s) continue;
+    for (const key of [`${a.sport}|${a.session_type || ""}`, a.sport]) (groups[key] ||= []).push(a.duration_s);
+  }
+  const usual = {};
+  for (const [key, list] of Object.entries(groups)) {
+    const sorted = list.slice().sort((x, y) => x - y);
+    usual[key] = sorted[Math.floor(sorted.length / 2)];
+  }
+  return usual;
+}
+
+function usualDurationOf(usual, sport, sessionType) {
+  return usual[`${sport}|${sessionType || ""}`] || usual[sport] || 0;
 }
