@@ -26,7 +26,7 @@ export function render(container) {
   container.innerHTML = `
     <!-- Laptop: weight + PBs on the left, the chart on the right -->
     <div class="body-page">
-      <section class="card" id="weight-card"><p class="muted">Loading…</p></section>
+      <section class="card" id="weight-card"><p class="muted loading" role="status">Loading…</p></section>
       <section class="card" id="chart-card" hidden></section>
       <section class="card" id="pb-card"><p class="muted">Looking for your personal bests…</p></section>
     </div>
@@ -164,8 +164,17 @@ function readRange() {
 }
 
 function drawChartCard(card, weighIns, target, refresh) {
+  // No weigh-in yet (41a): say where the chart will come from instead of
+  // hiding the card (a missing card looks like a bug, not "nothing yet").
   if (!weighIns.length) {
-    card.hidden = true;
+    card.hidden = false;
+    card.innerHTML = `
+      <h2>Trend</h2>
+      <div class="empty-state">
+        <p><strong>No weigh-ins yet</strong></p>
+        <p class="muted">Save your weight in the Weight card: the chart starts with your first
+          weigh-in, and the trend line follows after a few (one a week is enough).</p>
+      </div>`;
     return;
   }
   card.hidden = false;

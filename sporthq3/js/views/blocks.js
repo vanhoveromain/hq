@@ -47,7 +47,7 @@ async function renderList(container) {
   container.innerHTML = `
     <div class="wide-page">
     <a href="#/blocks/new" class="button primary add-button" aria-label="New block"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">New block</span></a>
-    <div id="block-list"><p class="muted">Loading…</p></div>
+    <div id="block-list"><p class="muted loading" role="status">Loading…</p></div>
     </div>
   `;
   const listEl = container.querySelector("#block-list");
@@ -102,7 +102,7 @@ function blockCardHtml(block, today) {
 // stats, races, week notes); the form only behind "Edit" in the top bar.
 // A new block opens straight on the form. `edit` = show the form.
 async function renderBlock(container, blockId, { edit = false } = {}) {
-  container.innerHTML = `<p class="muted">Loading…</p>`;
+  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
   let block = null;
   let allBlocks = [];
   try {

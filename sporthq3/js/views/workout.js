@@ -24,7 +24,7 @@ import { groupLines, groupOf, inCircuit } from "../utils/circuits.js?v=202612161
 
 export async function render(container, { params = [] } = {}) {
   const plannedId = params[0];
-  container.innerHTML = `<p class="muted">Loading…</p>`;
+  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
 
   let session = null;
   try {

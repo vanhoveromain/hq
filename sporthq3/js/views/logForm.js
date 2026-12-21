@@ -38,7 +38,7 @@ export async function render(container, { activityId, plannedId = null }) {
   let shoes = [];
   let planned = null; // the planned session this activity is logged for (from the planner)
   let recentShoeIds = []; // shoes of your last runs, to pre-select one for a new run
-  container.innerHTML = `<p class="muted">Loading…</p>`;
+  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
   try {
     // Load the activity (when editing) and the shoe list at the same time.
     [activity, shoes, planned, recentShoeIds] = await Promise.all([

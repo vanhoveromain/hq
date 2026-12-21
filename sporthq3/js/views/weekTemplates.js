@@ -17,7 +17,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function render(container) {
   container.innerHTML = `
-    <div id="templates-list"><p class="muted">Loading…</p></div>
+    <div id="templates-list"><p class="muted loading" role="status">Loading…</p></div>
   `;
   const listEl = container.querySelector("#templates-list");
   let templates = [];
