@@ -139,6 +139,8 @@
     Weight / Shoes empty tiles, 43b Me tiles Loading… first (were "No weigh-in yet" while loading), 43c "Loading…"
     waits 400 ms, 43d Races "No race coming up" card when there are races but none upcoming. Built on the draft
     (one commit), merged to main 2026-12-21 (version 202612211508)
+44. Log list: date on the title line (2026-12-21, last item of 30 / 39): phone rows = type left, date right on one
+    line, then the title / match line and the numbers. Built on the draft, before / after preview page
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -193,6 +195,12 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-21: Log list date on the title line (44; no migration). log.js activityHtml: the phone row's first line is
+  .activity-head = the session type (.activity-title, wraps when long) + the date (.activity-date, never wraps) at its
+  right end; then the title (if shown), the match line, the numbers. One line less per row (a 5-session week: 552 ->
+  450px at 390 and 320px). The date stays .activity-meta, so the laptop table (own Date column) is unchanged. Closes
+  the last open item of 30 ("date on the title line"). Checked on the preview page (log44.html in the before / after
+  artifact; light / dark, 390 / 320px); the real list needs Rom's login.
 - 2026-12-21: empty states, the rest (43; no migration). RULE: "nothing saved yet" is never a hidden tile, and never
   shown while still loading or after a failed load. dashboard.js emptyTile(el, { href, iconName, label, prompt }) =
   a dashed, flat tile (.dash-tile.is-empty) with one violet line saying what to do ("Add your first weigh-in ›")
