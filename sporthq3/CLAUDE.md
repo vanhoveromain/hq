@@ -126,6 +126,9 @@
     questions, 40c deletes (+ Retire / Archive instead), 40d Save anyway / Replace / Not run / Remove routine / Clear
     session, 40e weigh-in, PB record and Remove from plan = Undo toast instead of a question, 40f docs. Built on the
     draft (one commit each), merged to main 2026-12-16 (version 202612161734)
+41. Empty states round (2026-12-21, follow-up of 39): 41a Body Trend card when no weigh-ins, 41b Home / Me tiles
+    (dashed "add your first…" prompt; Me no longer says "No weigh-in yet" while loading), 41c Races "No race coming
+    up" card, 41d "Loading…" waits 400 ms. Built on the draft (one commit), before / after preview page
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -180,6 +183,19 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-21: empty states round (41; no migration). RULE: "nothing saved yet" is never shown as a hidden card, and
+  never shown while still loading or after a failed load. dashboard.js emptyTile(el, { href, iconName, label,
+  prompt }) = a dashed, flat tile (.dash-tile.is-empty) with one violet line saying what to do ("Add your first
+  weigh-in ›") that opens the screen where you do it; used on Home (Weight, Shoes) and Me (Body & goals, Shoes,
+  Training blocks: "Plan your next block"). drawShoes now returns false when no pair is in use (callers choose
+  the empty tile). Home's Season, 10k and Block tiles stay hidden when empty (not every athlete plays football /
+  has a 10k time; the block shows on the race card). Me tiles start as "Loading…" and show "Could not load" on an
+  error (they used to say "No weigh-in yet" from the start). Body: no weigh-ins = the Trend card with "No
+  weigh-ins yet" + how the chart starts (was hidden). Races: no upcoming race = a dashed card "No race coming up"
+  + Add a race button (text adapts when ideas exist). .empty-state = bold line + muted explanation (max 46ch) +
+  optional button; no decorative icon. Every "Loading…" has class .loading (+ role="status"): it fades in after
+  400 ms, so a quick screen never flashes the word. Checked on the preview page (empty.html in the before / after
+  artifact; light / dark, 390px / 1100px); the real screens need Rom's login.
 - 2026-12-16: "are you sure?" round (40; no migration). RULE: never call window.confirm() in this app; use
   js/utils/confirm.js. askConfirm({ title, message, confirmLabel, danger, cancelLabel }) -> true / false;
   askChoice({ title, message, choices: [{ value, label, kind: "primary" | "danger" | "secondary" }], cancelLabel })
