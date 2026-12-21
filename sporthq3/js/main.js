@@ -95,6 +95,8 @@ function render() {
   // A title can depend on the address ("Training blocks" list vs one "Training block").
   const title = routes[name].title;
   titleEl.textContent = typeof title === "function" ? title(params) : title;
+  // Screen readers: say which screen opened (45c; <main> is no longer a live region).
+  document.getElementById("screen-announce").textContent = titleEl.textContent;
   for (const link of tabbarEl.querySelectorAll("a")) {
     link.classList.toggle("active", link.dataset.route === (routes[name].tab || name));
   }

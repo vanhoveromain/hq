@@ -47,8 +47,11 @@
     <a href="#/me"        data-route="me"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Me</a>
   </nav>
 
+  <!-- Screen readers hear the new screen's name here after each change of
+       screen (45c), instead of the whole screen being read out after every redraw. -->
+  <p id="screen-announce" class="visually-hidden" aria-live="polite"></p>
   <!-- Each screen ("view") is drawn inside <main> by its own JS module. -->
-  <main id="view" class="view" aria-live="polite">
+  <main id="view" class="view">
     <p class="muted loading" role="status">Loading…</p>
   </main>
 
