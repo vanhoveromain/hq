@@ -141,6 +141,9 @@
     (one commit), merged to main 2026-12-21 (version 202612211508)
 44. Log list: date on the title line (2026-12-21, last item of 30 / 39): phone rows = type left, date right on one
     line, then the title / match line and the numbers. Built on the draft, merged to main 2026-12-21 (version 202612211516)
+45. Review fixes (2026-12-21, from Claude's second "criticize my app" review, 77.3/100 preliminary; Rom picked 1–3):
+    45a planned hours include your usual time for sessions without one (≈), 45b Me at 320px, 45c no live <main>.
+    Built on the draft (one commit each)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -195,6 +198,23 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
+- 2026-12-21: review fixes (45; no migration), from Claude's second "criticize my app" review (real screens on a
+  fake in-memory database again: a mock /_hq/auth.js served by Playwright, nothing committed; 17 screens at 390 light
+  / dark, 1440, 768, 320 and with no data; keyboard walk on the laptop planner; 77.3/100 preliminary, contrast and a
+  real screen reader not tested). 45a utils/plan.js usualDurations(activities) = your MEDIAN logged duration per
+  "sport|type" (fallback: per sport); plannedSeconds(sessions, usual) counts a session with no target time and no
+  logged time with that usual time and returns { seconds, estimated, missing }. Home's training load uses the 7
+  weeks before this one, the planner strip the 4 weeks before the shown week (the same list as its load check).
+  Shown as "≈ 8h48 planned" + a hint on Home ("N sessions without a planned time count with your usual time…"),
+  "/ ≈ 8h48" with a title in the planner strip; missing (no history for that kind) still has its own hint. Before:
+  a week of 9 sessions said "2h55 planned" (team trainings, match, long runs counted 0). The big jump / race week
+  notes are NOT affected (they use logged hours and session counts). 45b < 360px: .me-year .num 1.45rem (was 1.9:
+  "104h27 training" pushed the page sideways at 320px) and .me-page .tile-label may wrap ("Season 2026–27" was cut).
+  45c <main> lost aria-live="polite" (a screen reader could read the whole screen after every redraw: F5 of 42);
+  index.html #screen-announce (visually hidden, aria-live polite) gets the screen title on every change of screen
+  (main.js). Toasts keep role="status". Checked on the fake database: 0 errors, no sideways scroll at 320 / 390 /
+  1440, empty data; the review's other findings (4–8: empty week "Rest" tags, Monday zeros, phone card title wrap,
+  next-day link hint, year in week labels) not done.
 - 2026-12-21: Log list date on the title line (44; no migration). log.js activityHtml: the phone row's first line is
   .activity-head = the session type (.activity-title, wraps when long) + the date (.activity-date, never wraps) at its
   right end; then the title (if shown), the match line, the numbers. One line less per row (a 5-session week: 552 ->
