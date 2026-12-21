@@ -13,15 +13,15 @@
 import {
   listSessionTemplates, getSessionTemplate, saveSessionTemplate, deleteSessionTemplate,
   getPlannedSession, listPlannedSessions, createPlannedSession, updatePlannedSession,
-} from "../storage.js?v=202612211508";
-import { askChoice } from "../utils/confirm.js?v=202612211508";
-import { showToast } from "../utils/toast.js?v=202612211508";
-import { SPORTS, getSport, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211508";
-import { escapeHtml, formatDuration, parseDuration, parseDecimal } from "../utils/format.js?v=202612211508";
-import { startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612211508";
-import { isCustomSession, isPlainSession, canAdjustSession, snapshotOf, sessionName, sportBadge } from "../utils/plan.js?v=202612211508";
-import { icon } from "../utils/icons.js?v=202612211508";
-import { withCircuits, inCircuit, circuitCount } from "../utils/circuits.js?v=202612211508";
+} from "../storage.js?v=202612211516";
+import { askChoice } from "../utils/confirm.js?v=202612211516";
+import { showToast } from "../utils/toast.js?v=202612211516";
+import { SPORTS, getSport, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211516";
+import { escapeHtml, formatDuration, parseDuration, parseDecimal } from "../utils/format.js?v=202612211516";
+import { startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612211516";
+import { isCustomSession, isPlainSession, canAdjustSession, snapshotOf, sessionName, sportBadge } from "../utils/plan.js?v=202612211516";
+import { icon } from "../utils/icons.js?v=202612211516";
+import { withCircuits, inCircuit, circuitCount } from "../utils/circuits.js?v=202612211516";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderEditor(container, null);

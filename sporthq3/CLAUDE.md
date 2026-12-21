@@ -140,7 +140,7 @@
     waits 400 ms, 43d Races "No race coming up" card when there are races but none upcoming. Built on the draft
     (one commit), merged to main 2026-12-21 (version 202612211508)
 44. Log list: date on the title line (2026-12-21, last item of 30 / 39): phone rows = type left, date right on one
-    line, then the title / match line and the numbers. Built on the draft, before / after preview page
+    line, then the title / match line and the numbers. Built on the draft, merged to main 2026-12-21 (version 202612211516)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.

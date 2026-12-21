@@ -4,23 +4,23 @@
 // screen you're on, e.g. index.html#/planner. Changing it doesn't reload the
 // page; we just draw a different view inside <main>. This is a "hash router".
 
-import { requireLogin, loginUrl, onAuthChange } from "./storage.js?v=202612211508";
-import * as dashboardView from "./views/dashboard.js?v=202612211508";
-import * as plannerView from "./views/planner.js?v=202612211508";
-import * as logView from "./views/log.js?v=202612211508";
-import * as racesView from "./views/races.js?v=202612211508";
-import * as meView from "./views/me.js?v=202612211508";
-import * as shoesView from "./views/shoes.js?v=202612211508";
-import * as blocksView from "./views/blocks.js?v=202612211508";
-import * as bodyView from "./views/body.js?v=202612211508";
-import * as settingsView from "./views/settings.js?v=202612211508";
-import * as catalogueView from "./views/catalogue.js?v=202612211508";
-import * as weekTemplatesView from "./views/weekTemplates.js?v=202612211508";
-import * as workoutView from "./views/workout.js?v=202612211508";
-import * as customSessionView from "./views/customSession.js?v=202612211508";
-import * as reviewView from "./views/review.js?v=202612211508";
-import { clearTopbar, setTopbarBack } from "./utils/topbar.js?v=202612211508";
-import { startShortcuts } from "./utils/shortcuts.js?v=202612211508";
+import { requireLogin, loginUrl, onAuthChange } from "./storage.js?v=202612211516";
+import * as dashboardView from "./views/dashboard.js?v=202612211516";
+import * as plannerView from "./views/planner.js?v=202612211516";
+import * as logView from "./views/log.js?v=202612211516";
+import * as racesView from "./views/races.js?v=202612211516";
+import * as meView from "./views/me.js?v=202612211516";
+import * as shoesView from "./views/shoes.js?v=202612211516";
+import * as blocksView from "./views/blocks.js?v=202612211516";
+import * as bodyView from "./views/body.js?v=202612211516";
+import * as settingsView from "./views/settings.js?v=202612211516";
+import * as catalogueView from "./views/catalogue.js?v=202612211516";
+import * as weekTemplatesView from "./views/weekTemplates.js?v=202612211516";
+import * as workoutView from "./views/workout.js?v=202612211516";
+import * as customSessionView from "./views/customSession.js?v=202612211516";
+import * as reviewView from "./views/review.js?v=202612211516";
+import { clearTopbar, setTopbarBack } from "./utils/topbar.js?v=202612211516";
+import { startShortcuts } from "./utils/shortcuts.js?v=202612211516";
 
 // The HQ switcher in the top bar (<hq-switcher>, step 37): shared by every HQ,
 // served by ownhq.app like the login (localhost: serve.py's /_hq/). Loaded on
