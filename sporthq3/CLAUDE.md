@@ -138,7 +138,7 @@
 43. Empty states, the rest (2026-12-21; a parallel draft "41" was merged with main, main's 41 / 42 kept): 43a Home
     Weight / Shoes empty tiles, 43b Me tiles Loading… first (were "No weigh-in yet" while loading), 43c "Loading…"
     waits 400 ms, 43d Races "No race coming up" card when there are races but none upcoming. Built on the draft
-    (one commit), before / after preview page
+    (one commit), merged to main 2026-12-21 (version 202612211508)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.

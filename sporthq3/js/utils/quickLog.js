@@ -12,13 +12,13 @@
 
 import {
   listActivitiesBetween, listPlannedSessions, saveActivity, deleteActivity, listShoes, listRecentShoeIds,
-} from "../storage.js?v=202612202336";
-import { getSport, getSessionType, sessionTypeLabel, shoeSurfaceFor } from "../rules.js?v=202612202336";
-import { sessionName, sessionDetails, completeSession, reopenSession } from "./plan.js?v=202612202336";
-import { openSheet } from "./sheet.js?v=202612202336";
-import { showToast } from "./toast.js?v=202612202336";
-import { releaseWorkoutOf } from "./savedWorkout.js?v=202612202336";
-import { escapeHtml, formatDuration, formatKm } from "./format.js?v=202612202336";
+} from "../storage.js?v=202612211508";
+import { getSport, getSessionType, sessionTypeLabel, shoeSurfaceFor } from "../rules.js?v=202612211508";
+import { sessionName, sessionDetails, completeSession, reopenSession } from "./plan.js?v=202612211508";
+import { openSheet } from "./sheet.js?v=202612211508";
+import { showToast } from "./toast.js?v=202612211508";
+import { releaseWorkoutOf } from "./savedWorkout.js?v=202612211508";
+import { escapeHtml, formatDuration, formatKm } from "./format.js?v=202612211508";
 
 // The pair of shoes to suggest for a run: the last one you ran in with the
 // right surface ("road" / "trail"); if you never did, the last pair you used

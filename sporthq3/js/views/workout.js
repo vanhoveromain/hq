@@ -8,19 +8,19 @@
 // saving it marks the session done, freezes what you really did and offers
 // to update the recipe.
 
-import { getPlannedSession } from "../storage.js?v=202612202336";
-import { escapeHtml, formatDuration, numHtml } from "../utils/format.js?v=202612202336";
-import { startOfWeek } from "../utils/dates.js?v=202612202336";
-import { sessionName, sessionDetails } from "../utils/plan.js?v=202612202336";
-import { openSheet } from "../utils/sheet.js?v=202612202336";
-import { icon } from "../utils/icons.js?v=202612202336";
+import { getPlannedSession } from "../storage.js?v=202612211508";
+import { escapeHtml, formatDuration, numHtml } from "../utils/format.js?v=202612211508";
+import { startOfWeek } from "../utils/dates.js?v=202612211508";
+import { sessionName, sessionDetails } from "../utils/plan.js?v=202612211508";
+import { openSheet } from "../utils/sheet.js?v=202612211508";
+import { icon } from "../utils/icons.js?v=202612211508";
 import {
   loadWorkout, saveWorkout, clearWorkout, newWorkout, readRestSeconds, saveRestSeconds,
   REST_CHOICES, parseRest, ticksDone, ticksTotal, resizeTicks, parseExerciseTime, amountText,
-} from "../utils/workout.js?v=202612202336";
-import { LOG_ANYWAY_HREF, confirmDiscard } from "../utils/savedWorkout.js?v=202612202336";
-import { askConfirm } from "../utils/confirm.js?v=202612202336";
-import { groupLines, groupOf, inCircuit } from "../utils/circuits.js?v=202612202336";
+} from "../utils/workout.js?v=202612211508";
+import { LOG_ANYWAY_HREF, confirmDiscard } from "../utils/savedWorkout.js?v=202612211508";
+import { askConfirm } from "../utils/confirm.js?v=202612211508";
+import { groupLines, groupOf, inCircuit } from "../utils/circuits.js?v=202612211508";
 
 export async function render(container, { params = [] } = {}) {
   const plannedId = params[0];

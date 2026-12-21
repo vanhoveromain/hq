@@ -11,11 +11,11 @@
 //     "Discard" when it can't;
 //   - releaseWorkoutOf() is called before a session is removed or skipped.
 
-import { getPlannedSession } from "../storage.js?v=202612202336";
-import { escapeHtml } from "./format.js?v=202612202336";
-import { icon } from "./icons.js?v=202612202336";
-import { loadWorkout, clearWorkout, ticksDone } from "./workout.js?v=202612202336";
-import { askConfirm, askChoice } from "./confirm.js?v=202612202336";
+import { getPlannedSession } from "../storage.js?v=202612211508";
+import { escapeHtml } from "./format.js?v=202612211508";
+import { icon } from "./icons.js?v=202612211508";
+import { loadWorkout, clearWorkout, ticksDone } from "./workout.js?v=202612211508";
+import { askConfirm, askChoice } from "./confirm.js?v=202612211508";
 
 // The address of the log form for a workout without its session.
 export const LOG_ANYWAY_HREF = "#/log/new/workout";
