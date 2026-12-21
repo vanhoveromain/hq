@@ -166,6 +166,11 @@ LIVE 2026-11-26: merged to main (fast-forward), onsite.ownhq.app serves it. ownh
    AV tab, like 4c but with people: upload the AV PDF (or paste a link) -> api reads it with Claude -> review screen
    -> import. The AV PDF is ~4.3 MB (photos): over Vercel's 4.5 MB body once base64'd, so the browser extracts the
    text (pdf.js) or renders small page images first and sends those. Same upload option for the Run of show import.
+8. Onsite-only logins (Romain, 2026-12-19): a colleague gets their own account (own empty space, RLS own rows)
+   with only 'onsite' in hq_access. Footer "QED HQ" link (-> Tasks HQ) wrapped in #footer-qed, hidden unless
+   hq_access has 'qed' (showQedLink in main.js; unknown list = shown, like the switcher; never on a share link).
+   Tasks HQ shows "No access" to accounts without 'qed' (see qed/CLAUDE.md 7y). Tested in Chromium with a stand-in login
+   + by Romain on the preview; LIVE 2026-12-19 (pushed to main at Romain's request)
 5. After the event: templates, link to QED HQ projects
 
 ## Test address

@@ -3,12 +3,12 @@
 //   #/shoes/new    -> form for a new pair
 //   #/shoes/<id>   -> form to edit that pair
 
-import { listShoes, getShoe, saveShoe, deleteShoe, getShoeDistances } from "../storage.js?v=202612211159";
-import { askChoice } from "../utils/confirm.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { SHOE_RULES, SHOE_SURFACES, shoeStatus } from "../rules.js?v=202612211159";
-import { formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { numHtml, escapeHtml } from "../utils/format.js?v=202612211159";
+import { listShoes, getShoe, saveShoe, deleteShoe, getShoeDistances } from "../storage.js?v=202612202336";
+import { askChoice } from "../utils/confirm.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { SHOE_RULES, SHOE_SURFACES, shoeStatus } from "../rules.js?v=202612202336";
+import { formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { numHtml, escapeHtml } from "../utils/format.js?v=202612202336";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderForm(container, null);
@@ -23,7 +23,7 @@ async function renderList(container) {
   container.innerHTML = `
     <div class="wide-page">
     <a href="#/shoes/new" class="button primary add-button" aria-label="Add a pair"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">Add a pair</span></a>
-    <div id="shoe-list"><p class="muted loading" role="status">Loading…</p></div>
+    <div id="shoe-list"><p class="muted">Loading…</p></div>
     </div>
   `;
   const listEl = container.querySelector("#shoe-list");
@@ -90,7 +90,7 @@ function shoeCardHtml(shoe, { km, runs }) {
 async function renderForm(container, shoeId) {
   let shoe = null;
   if (shoeId) {
-    container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+    container.innerHTML = `<p class="muted">Loading…</p>`;
     try {
       shoe = await getShoe(shoeId);
     } catch (error) {

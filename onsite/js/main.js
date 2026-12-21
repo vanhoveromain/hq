@@ -146,8 +146,21 @@ async function start() {
   });
 
   document.documentElement.dataset.ready = "true";
+  showQedLink();
   if (locked) return render();
   start2();
+}
+
+// Footer "QED HQ" link (Romain, 2026-12-19): only for accounts with 'qed' in
+// hq_access, so an Onsite-only login isn't sent to Tasks HQ. Unknown list
+// (offline, nothing remembered): shown, like the HQ switcher. Never on a
+// crew share link (no login).
+function showQedLink() {
+  const link = document.getElementById("footer-qed");
+  if (!link) return;
+  store.listMyHqs()
+    .then((hqs) => { link.hidden = Array.isArray(hqs) && !hqs.includes("qed"); })
+    .catch(() => { link.hidden = false; });
 }
 
 // Offline: keep the app files on this device (service worker).

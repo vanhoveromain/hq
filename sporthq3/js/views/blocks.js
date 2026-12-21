@@ -6,14 +6,14 @@
 import {
   listTrainingBlocks, getTrainingBlock, saveTrainingBlock, deleteTrainingBlock, listActivitiesBetween,
   listWeekReviews,
-} from "../storage.js?v=202612211159";
-import { SPORTS, RACE_STATUSES, sportIcon } from "../rules.js?v=202612211159";
-import { todayISO, formatDayLabel, startOfWeek, formatWeekLabel } from "../utils/dates.js?v=202612211159";
-import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { askConfirm } from "../utils/confirm.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { SPORTS, RACE_STATUSES, sportIcon } from "../rules.js?v=202612202336";
+import { todayISO, formatDayLabel, startOfWeek, formatWeekLabel } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { askConfirm } from "../utils/confirm.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612202336";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderBlock(container, null);
@@ -47,7 +47,7 @@ async function renderList(container) {
   container.innerHTML = `
     <div class="wide-page">
     <a href="#/blocks/new" class="button primary add-button" aria-label="New block"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">New block</span></a>
-    <div id="block-list"><p class="muted loading" role="status">Loading…</p></div>
+    <div id="block-list"><p class="muted">Loading…</p></div>
     </div>
   `;
   const listEl = container.querySelector("#block-list");
@@ -102,7 +102,7 @@ function blockCardHtml(block, today) {
 // stats, races, week notes); the form only behind "Edit" in the top bar.
 // A new block opens straight on the form. `edit` = show the form.
 async function renderBlock(container, blockId, { edit = false } = {}) {
-  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+  container.innerHTML = `<p class="muted">Loading…</p>`;
   let block = null;
   let allBlocks = [];
   try {

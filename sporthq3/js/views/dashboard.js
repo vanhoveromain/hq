@@ -6,21 +6,22 @@ import {
   listWeighIns, getSettings, listMatchesBetween, listShoes, getShoeDistances,
   listRacesBetween, getMutedWarnings, updatePlannedSession, getWeekReview,
   getTrainingBlock, listPersonalBests,
-} from "../storage.js?v=202612211159";
-import { checkTrainingRules, sportIcon, shoeStatus, LOAD_RULES, isRaceMode } from "../rules.js?v=202612211159";
-import { todayISO, addDays, startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { escapeHtml, formatDuration, formatHours, formatSpeed, numHtml } from "../utils/format.js?v=202612211159";
-import { circuitCount } from "../utils/circuits.js?v=202612211159";
-import { overview } from "../utils/stats.js?v=202612211159";
-import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds } from "../utils/plan.js?v=202612211159";
-import { weekLoadNotes } from "../utils/load.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612211159";
-import { currentSeason } from "../utils/season.js?v=202612211159";
-import { blockWeek } from "./blocks.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { doneInOneTap } from "../utils/quickLog.js?v=202612211159";
-import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "../utils/changeSession.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { checkTrainingRules, sportIcon, shoeStatus, LOAD_RULES, isRaceMode } from "../rules.js?v=202612202336";
+import { todayISO, addDays, startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatDuration, formatHours, formatSpeed, numHtml } from "../utils/format.js?v=202612202336";
+import { circuitCount } from "../utils/circuits.js?v=202612202336";
+import { overview } from "../utils/stats.js?v=202612202336";
+import { sessionName, sessionDetails, isPlainSession, calendarItems, daySummary, sportBadge, plannedSeconds } from "../utils/plan.js?v=202612202336";
+import { weekLoadNotes } from "../utils/load.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { workoutState, unfinishedRowHtml, handleUnfinishedClick, releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612202336";
+import { currentSeason } from "../utils/season.js?v=202612202336";
+import { blockWeek } from "./blocks.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { showLoadError } from "../utils/loadError.js?v=202612202336";
+import { doneInOneTap } from "../utils/quickLog.js?v=202612202336";
+import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "../utils/changeSession.js?v=202612202336";
 
 // Home layout (step 17c, "Today first"):
 //   1. Today hero (violet): today's sessions with one big button, and the
@@ -37,9 +38,10 @@ import { activeTemplates, canChooseFromCatalogue, chooseFromCatalogue } from "..
 export function render(container) {
   container.innerHTML = `
     <div class="dashboard">
+      <div class="dash-error" id="dash-error" hidden></div>
       <div class="dash-main">
         <section class="dash-hero" id="dash-hero">
-          <div id="dash-today"><p class="loading" role="status">Loading…</p></div>
+          <div id="dash-today"><p>Loading…</p></div>
           <div class="hero-missed" id="dash-missed" hidden></div>
         </section>
         <a class="card dash-strip" id="dash-strip" href="#/planner" hidden>
@@ -51,10 +53,9 @@ export function render(container) {
           <section class="card dash-card dash-note" id="dash-review" hidden></section>
           <div id="dash-load-notes"></div>
         </div>
-        <section class="card dash-card" id="dash-week"><p class="muted loading" role="status">Loading…</p></section>
-      </div>
-      <div class="dash-side">
-        <section class="card dash-card dash-race" id="dash-race" hidden></section>
+        <section class="card dash-card" id="dash-week"><p class="muted">Loading…</p></section>
+        <!-- The tiles sit under This week on a laptop (41 A2): the left column was
+             half as tall as the right one. Phone: CSS order, unchanged. -->
         <div class="dash-tiles">
           <a class="dash-tile" id="tile-block" hidden></a>
           <a class="dash-tile" id="tile-weight" hidden></a>
@@ -62,9 +63,12 @@ export function render(container) {
           <a class="dash-tile" id="tile-shoes" hidden></a>
           <a class="dash-tile" id="tile-pb" hidden></a>
         </div>
-        <!-- In the right column on a laptop (28b), so the left one (Today + This week)
-             fits one screen; on a phone CSS order puts it after This week, as before. -->
-        <section class="card dash-card" id="dash-load"><p class="muted loading" role="status">Loading…</p></section>
+      </div>
+      <div class="dash-side">
+        <section class="card dash-card dash-race" id="dash-race" hidden></section>
+        <!-- In the right column on a laptop (28b), so the left one (Today + This week
+             + tiles) fits one screen; on a phone CSS order puts it after This week. -->
+        <section class="card dash-card" id="dash-load"><p class="muted">Loading…</p></section>
       </div>
     </div>
   `;
@@ -78,25 +82,26 @@ export function render(container) {
     const titleLink = event.target.closest(".dash-card, .dash-hero")?.querySelector("h2 a");
     if (titleLink) window.location.hash = titleLink.getAttribute("href");
   });
-  // Each card is its own little task; a failing one shows its error only.
-  const card = (el, task) => task().catch((error) => {
-    el.hidden = false;
-    el.innerHTML = `<p class="status error"></p>`;
-    el.querySelector(".status").textContent = "Could not load: " + error.message;
+  // Each card is its own little task; the others still work when one fails.
+  // A failing card is hidden and ONE message at the top says so, with "Try
+  // again" (42 F4: with no connection the same error showed in 9 cards).
+  // `alsoHide` = other cards the same task draws (drawWeek fills This week too).
+  const errorEl = $("#dash-error");
+  const card = (el, task, alsoHide = []) => task().catch((error) => {
+    [el, ...alsoHide].forEach((part) => { (part.closest(".dash-hero, .dash-card, .dash-tile") || part).hidden = true; });
+    if (!errorEl.hidden) return; // already showing (the first error's text is enough)
+    showLoadError(errorEl, "Could not load everything on Home: " + error.message, () => render(container));
   });
   card($("#dash-missed"), () => drawMissed($("#dash-missed"), today));
   card($("#dash-review"), () => drawReviewNudge($("#dash-review"), today));
-  card($("#dash-today"), () => drawWeek($("#dash-today"), $("#dash-week"), today, container));
+  card($("#dash-today"), () => drawWeek($("#dash-today"), $("#dash-week"), today, container), [$("#dash-week")]);
   card($("#dash-load"), () => drawLoad($("#dash-load"), $("#dash-load-notes"), today, container));
   // The block tile only shows when the race card doesn't already show the block.
   const race = card($("#dash-race"), () => drawRace($("#dash-race"), today, container));
   card($("#tile-block"), async () => drawBlockTile($("#tile-block"), today, await race));
   card($("#tile-weight"), () => drawWeight($("#tile-weight")));
   card($("#tile-football"), () => drawFootball($("#tile-football"), today));
-  card($("#tile-shoes"), async () => {
-    const shown = await drawShoes($("#tile-shoes"));
-    if (!shown) emptyTile($("#tile-shoes"), { href: "#/shoes", iconName: "footprints", label: "Shoes", prompt: "Add your running shoes" });
-  });
+  card($("#tile-shoes"), () => drawShoes($("#tile-shoes")));
   card($("#tile-pb"), () => drawBest($("#tile-pb")));
 }
 
@@ -301,8 +306,14 @@ async function drawReviewNudge(el, today) {
   if (weekday === 6) monday = startOfWeek(today);
   else if (weekday <= 1) monday = addDays(startOfWeek(today), -7);
   if (!monday) return;
-  const review = await getWeekReview(monday);
+  const sunday = addDays(monday, 6);
+  const [review, sessions, activities] = await Promise.all([
+    getWeekReview(monday), listPlannedSessions(monday, sunday), listActivitiesBetween(monday, sunday),
+  ]);
   if (review && review.reviewed_at) return; // already done
+  // An empty week (nothing planned, nothing logged: holiday, injury, a new
+  // account) has nothing to look back on: no nudge (bug seen 2026-12-20).
+  if (!sessions.length && !activities.length) return;
   el.hidden = false;
   el.innerHTML = `
     <h2><a href="#/review/${monday}">${icon("notebook-pen")} Week review</a></h2>
@@ -348,6 +359,16 @@ async function drawLoad(el, notesEl, today, container) {
   container.querySelector("#strip-load").innerHTML = `${numHtml(formatHours(thisWeek.seconds))}${planned.seconds
     ? ` <span class="unit">/ ${escapeHtml(formatHours(planned.seconds))}</span>` : ""}`;
   notesEl.innerHTML = notes.map((note) => `<p class="card dash-note status warning small">${icon("trending-up")} ${escapeHtml(note)}</p>`).join("");
+
+  // Nothing logged in the last 8 weeks and nothing planned (41 B6): one line
+  // and a way to start, instead of "0h done", "avg 0h" and 8 empty columns.
+  if (!activities.length && !planned.seconds) {
+    el.innerHTML = `
+      <div class="dash-head"><h2><a href="#/log/stats">Training load</a></h2></div>
+      <p class="muted">No sessions logged in the last ${LOAD_WEEKS} weeks. Your weekly hours build up here as you log.</p>
+      <a class="button small-button" href="#/log/new">Log a session</a>`;
+    return;
+  }
 
   el.innerHTML = `
     <div class="dash-head">
@@ -508,10 +529,7 @@ async function drawBlockTile(el, today, shownBlockId) {
 
 async function drawWeight(el) {
   const [weighIns, settings] = await Promise.all([listWeighIns(), getSettings()]);
-  if (!weighIns.length) {
-    emptyTile(el, { href: "#/body", iconName: "scale", label: "Weight", prompt: "Add your first weigh-in" });
-    return;
-  }
+  if (!weighIns.length) return;
   const latest = weighIns[weighIns.length - 1];
   const start = settings.start_weight_kg != null ? Number(settings.start_weight_kg) : Number(weighIns[0].weight_kg);
   const target = settings.target_weight_kg != null ? Number(settings.target_weight_kg) : null;
@@ -545,26 +563,13 @@ export async function drawFootball(el, today) {
     <span class="tile-note">${sum("goals")} G · ${sum("assists")} A · ${sum("minutes_played")}′</span>`;
 }
 
-// A tile for something not started yet (41b): dashed, says what to do
-// ("Add your first weigh-in"), opens the screen where you do it. Used on Home
-// and Me, so "nothing yet" never looks like "still loading" or "broken".
-export function emptyTile(el, { href, iconName, label, prompt }) {
-  el.href = href;
-  el.hidden = false;
-  el.classList.add("is-empty");
-  el.innerHTML = `
-    <span class="tile-label">${icon(iconName)} ${escapeHtml(label)}</span>
-    <span class="tile-prompt">${escapeHtml(prompt)} <span aria-hidden="true">›</span></span>`;
-}
-
 // The most worn pair still in use (amber note when it's getting worn).
-// Returns false when no pair is in use (the caller decides what to show).
 export async function drawShoes(el) {
   const [shoes, distances] = await Promise.all([listShoes(), getShoeDistances()]);
   const inUse = shoes.filter((s) => !s.retired)
     .map((shoe) => ({ shoe, km: (distances[shoe.id] || { km: 0 }).km }))
     .sort((a, b) => b.km - a.km);
-  if (!inUse.length) return false;
+  if (!inUse.length) return;
   const { shoe, km } = inUse[0];
   const status = shoeStatus(km);
   el.href = "#/shoes";
@@ -573,7 +578,6 @@ export async function drawShoes(el) {
     <span class="tile-label">${icon("footprints")} Shoes</span>
     <span class="tile-value">${numHtml(km.toFixed(0), "km")}</span>
     <span class="tile-note ${status === "ok" ? "" : "is-warning"}">${escapeHtml(shoe.name)}${status === "replace" ? " · replace" : status === "warn" ? " · getting worn" : ""}</span>`;
-  return true;
 }
 
 // The 10k record typed in Body & goals (the one Rom tracks), if there is one.

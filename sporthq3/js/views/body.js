@@ -5,14 +5,14 @@
 import {
   listWeighIns, saveWeighIn, deleteWeighIn, getSettings, saveWeightGoal,
   listRunsWithTimes, listPersonalBests, savePersonalBest, deletePersonalBest,
-} from "../storage.js?v=202612211159";
-import { PB_DISTANCES, PB_RULES, WEIGHT_TREND_POINTS } from "../rules.js?v=202612211159";
-import { todayISO, addDays, formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { escapeHtml, formatDuration, parseDuration, formatSpeed, numHtml } from "../utils/format.js?v=202612211159";
-import { autoPersonalBests, distanceKeyOf, weightTrend } from "../utils/body.js?v=202612211159";
-import { drawWeightChart } from "../utils/weightChart.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { PB_DISTANCES, PB_RULES, WEIGHT_TREND_POINTS } from "../rules.js?v=202612202336";
+import { todayISO, addDays, formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatDuration, parseDuration, formatSpeed, numHtml } from "../utils/format.js?v=202612202336";
+import { autoPersonalBests, distanceKeyOf, weightTrend } from "../utils/body.js?v=202612202336";
+import { drawWeightChart } from "../utils/weightChart.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
 
 const RANGE_KEY = "sporthq3.weightRange";
 const RANGES = [
@@ -26,7 +26,7 @@ export function render(container) {
   container.innerHTML = `
     <!-- Laptop: weight + PBs on the left, the chart on the right -->
     <div class="body-page">
-      <section class="card" id="weight-card"><p class="muted loading" role="status">Loading…</p></section>
+      <section class="card" id="weight-card"><p class="muted">Loading…</p></section>
       <section class="card" id="chart-card" hidden></section>
       <section class="card" id="pb-card"><p class="muted">Looking for your personal bests…</p></section>
     </div>
@@ -164,17 +164,14 @@ function readRange() {
 }
 
 function drawChartCard(card, weighIns, target, refresh) {
-  // No weigh-in yet (41a): say where the chart will come from instead of
-  // hiding the card (a missing card looks like a bug, not "nothing yet").
   if (!weighIns.length) {
+    // No weigh-in yet (41 B5): say what will show here and how to start,
+    // instead of hiding the card (the page looked unfinished).
     card.hidden = false;
     card.innerHTML = `
       <h2>Trend</h2>
-      <div class="empty-state">
-        <p><strong>No weigh-ins yet</strong></p>
-        <p class="muted">Save your weight in the Weight card: the chart starts with your first
-          weigh-in, and the trend line follows after a few (one a week is enough).</p>
-      </div>`;
+      <p class="muted">Your weight trend shows here after your first weigh-ins.
+        Save today's weight above, then once a week.</p>`;
     return;
   }
   card.hidden = false;
@@ -288,13 +285,14 @@ async function drawPersonalBests(card) {
   card.innerHTML = `
     <h2>Personal bests</h2>
     <ul class="pb-list">${rows}</ul>
-    <p class="hint">Found in your ${runs.length} logged runs: a run counts for a distance if it's up to
-      ${Math.round((PB_RULES.maxRatio - 1) * 100)}% longer; "≈" = its time scaled to the exact distance by its pace.</p>
+    ${runs.length ? `<p class="hint">Found in your ${runs.length} logged runs: a run counts for a distance if it's up to
+      ${Math.round((PB_RULES.maxRatio - 1) * 100)}% longer; "≈" = its time scaled to the exact distance by its pace.</p>`
+      : `<p class="hint">Your bests fill in by themselves from the runs you log. Older records: add them by hand below.</p>`}
     ${otherManual.length ? `<h3 class="sheet-subtitle">Other records</h3><ul class="pb-list">${otherManual.map((pb) => `
       <li class="pb-row"><span class="pb-label">${escapeHtml(pb.label)}</span>
         <span><strong>${formatDuration(pb.time_s)}</strong> <span class="muted small">${Number(pb.distance_km)} km</span></span></li>`).join("")}</ul>` : ""}
     <details class="goal-edit">
-      <summary>Records added by hand (${manual.length})</summary>
+      <summary>${manual.length ? `Records added by hand (${manual.length})` : "Add a record by hand"}</summary>
       ${manual.length ? `<ul class="checklist">${manual.map((pb) => `
         <li><span>${escapeHtml(pb.label)} · <strong>${formatDuration(pb.time_s)}</strong>
           <span class="muted small">${pb.achieved_on ? escapeHtml(formatDayLabel(pb.achieved_on)) : ""}</span></span>

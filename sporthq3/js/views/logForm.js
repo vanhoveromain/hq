@@ -6,18 +6,18 @@ import {
   getActivity, saveActivity, deleteActivity, listShoes, getPlannedSession, findOpenPlannedSessions,
   getSessionTemplate, saveSessionTemplate, listRecentShoeIds, findSessionsLinkedTo, listPlannedSessions,
   updatePlannedSession,
-} from "../storage.js?v=202612211159";
-import { SPORTS, RPE_LABELS, getSport, getSessionType, shoeSurfaceFor, sportIcon } from "../rules.js?v=202612211159";
-import { todayISO, toISODate, startOfWeek, formatDayLabel, addDays } from "../utils/dates.js?v=202612211159";
-import { sessionName, sessionDetails, completeSession, reopenSession, addToCatalogue } from "../utils/plan.js?v=202612211159";
-import { openSheet } from "../utils/sheet.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { askConfirm } from "../utils/confirm.js?v=202612211159";
-import { loadWorkout, clearWorkout, workoutSnapshot, recipeChanges, recipeFromWorkout, ticksDone, ticksTotal } from "../utils/workout.js?v=202612211159";
-import { parseDuration, parseDecimal, formatDuration, formatSpeed, escapeHtml, rpeLevel } from "../utils/format.js?v=202612211159";
-import { setTopbarBack, previousScreen } from "../utils/topbar.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { suggestedShoe } from "../utils/quickLog.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { SPORTS, RPE_LABELS, getSport, getSessionType, shoeSurfaceFor, sportIcon } from "../rules.js?v=202612202336";
+import { todayISO, toISODate, startOfWeek, formatDayLabel, addDays } from "../utils/dates.js?v=202612202336";
+import { sessionName, sessionDetails, completeSession, reopenSession, addToCatalogue } from "../utils/plan.js?v=202612202336";
+import { openSheet } from "../utils/sheet.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { askConfirm } from "../utils/confirm.js?v=202612202336";
+import { loadWorkout, clearWorkout, workoutSnapshot, recipeChanges, recipeFromWorkout, ticksDone, ticksTotal } from "../utils/workout.js?v=202612202336";
+import { parseDuration, parseDecimal, formatDuration, formatSpeed, escapeHtml, rpeLevel } from "../utils/format.js?v=202612202336";
+import { setTopbarBack, previousScreen } from "../utils/topbar.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { suggestedShoe } from "../utils/quickLog.js?v=202612202336";
 
 const LAST_SPORT_KEY = "sporthq3.lastSport"; // pre-select the sport you used last
 
@@ -38,7 +38,7 @@ export async function render(container, { activityId, plannedId = null }) {
   let shoes = [];
   let planned = null; // the planned session this activity is logged for (from the planner)
   let recentShoeIds = []; // shoes of your last runs, to pre-select one for a new run
-  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+  container.innerHTML = `<p class="muted">Loading…</p>`;
   try {
     // Load the activity (when editing) and the shoe list at the same time.
     [activity, shoes, planned, recentShoeIds] = await Promise.all([
@@ -307,13 +307,21 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
     if (status.classList.contains("error")) showStatus(status, "", "");
   });
 
+  // The activity's id once it exists in the database: from the start for an
+  // edit, after the first save that got through for a new one.
+  let savedId = isEdit ? activity.id : null;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     // Every activity needs a duration (since switch day 2026-10-21 all of
     // them have one, imported ones included), so the training load is complete.
     const result = readForm(form);
+    clearFieldError(form);
     if (result.error) {
-      showStatus(status, result.error, "error");
+      // 42 F1: the message goes right under the box that needs fixing, and the
+      // cursor moves there (the status line sits below the screen on a phone,
+      // behind the Save bar, so Save looked like it did nothing).
+      if (result.field && form.elements[result.field]) showFieldError(form, result.field, result.error);
+      else showStatus(status, result.error, "error");
       return;
     }
 
@@ -321,8 +329,11 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
     saveButton.disabled = true;
     showStatus(status, "Saving…", "");
     try {
-      if (isEdit) result.activity.id = activity.id;
+      // Once the activity exists (an edit, or an earlier try that got halfway),
+      // save it as an update of that one: a retry never makes a duplicate.
+      if (savedId) result.activity.id = savedId;
       const saved = await saveActivity(result.activity, result.matchStats);
+      savedId = saved.id;
       saveLastSport(result.activity.sport);
 
       if (fromPlan) {
@@ -349,6 +360,8 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
       if (isEdit && saved.activity_date !== activity.activity_date) await moveLinkedSessions(saved);
       window.location.hash = "#/log"; // back to the list
     } catch (error) {
+      // The activity itself was saved, only its match card failed (storage.js).
+      if (error.savedActivity) savedId = error.savedActivity.id;
       showStatus(status, "Could not save: " + error.message, "error");
       saveButton.disabled = false;
     }
@@ -367,9 +380,19 @@ function drawForm(container, activity, shoes, planned, recentShoeIds, orphan = n
       try {
         // Look up its planned session BEFORE deleting (afterwards the link is gone).
         const linked = await findSessionsLinkedTo(activity.id);
-        await deleteActivity(activity.id);
-        // Nothing was logged any more, so the planned session isn't done any more.
+        // Nothing will be logged any more, so the planned session isn't done any more.
+        // Reopened FIRST: if the delete then fails, nothing is lost (we put it
+        // back below). The other order could leave a session "done" with
+        // nothing behind it when the reopen failed after the delete.
         await Promise.all(linked.map((session) => reopenSession(session)));
+        try {
+          await deleteActivity(activity.id);
+        } catch (deleteError) {
+          // Put each session back exactly as it was (done, linked, its frozen photo).
+          await Promise.allSettled(linked.map((session) => updatePlannedSession(session.id,
+            { status: session.status, activity_id: session.activity_id, details: session.details })));
+          throw deleteError;
+        }
         if (linked.length) showToast(`Deleted · ${sessionName(linked[0])} is open again in your plan`);
         window.location.hash = "#/log";
       } catch (error) {
@@ -489,7 +512,7 @@ function readForm(form) {
   const type = getSessionType(sport.key, f.session_type.value);
   const shows = (field) => sport.fields.includes(field);
 
-  if (!f.activity_date.value) return { error: "Please pick a date." };
+  if (!f.activity_date.value) return { error: "Please pick a date.", field: "activity_date" };
 
   const number = (input) => (input.value === "" ? null : Number(input.value));
 
@@ -499,16 +522,16 @@ function readForm(form) {
   if (type && type.matchCard) {
     const minutes = number(f.minutes_played);
     if (minutes === null || !Number.isInteger(minutes) || minutes < 0 || minutes > 200) {
-      return { error: "Please fill in minutes played (a whole number, 0 to 200)." };
+      return { error: "Please fill in minutes played (a whole number, 0 to 200).", field: "minutes_played" };
     }
     duration = minutes > 0 ? minutes * 60 : null;
   } else {
     if (f.duration.value.trim() === "") {
-      return { error: 'Please fill in the duration, e.g. "45:00" or "1:02:30".' };
+      return { error: 'Please fill in the duration, e.g. "45:00" or "1:02:30".', field: "duration" };
     }
     duration = parseDuration(f.duration.value);
     if (!duration) {
-      return { error: 'Duration not understood. Try "45:00" or "1:02:30".' };
+      return { error: 'Duration not understood. Try "45:00" or "1:02:30".', field: "duration" };
     }
   }
 
@@ -516,8 +539,10 @@ function readForm(form) {
   const distance = shows("distance") ? parseDecimal(f.distance_km.value) : null;
   const elevation = shows("elevation") ? number(f.elevation_m) : null;
   const stairs = shows("stairs") ? number(f.stairs_climbed) : null;
-  if ([distance, elevation, stairs].some((n) => n !== null && (Number.isNaN(n) || n < 0))) {
-    return { error: "Distance, D+ and stairs must be positive numbers." };
+  const badNumber = [["distance_km", distance], ["elevation_m", elevation], ["stairs_climbed", stairs]]
+    .find(([, n]) => n !== null && (Number.isNaN(n) || n < 0));
+  if (badNumber) {
+    return { error: "Distance, D+ and stairs must be positive numbers.", field: badNumber[0] };
   }
 
   const chosenRpe = form.querySelector('input[name="rpe"]:checked');
@@ -688,4 +713,32 @@ async function offerAddToCatalogue(planned, workout) {
     window.alert("Could not add it to the catalogue: " + error.message);
     return "";
   }
+}
+
+
+// ---------- 42 F1: a message under the box that needs fixing ----------
+// aria-invalid + aria-describedby let a screen reader say "invalid entry" and
+// read the message when the cursor lands in the box. The message goes when
+// you type in the box again, or at the next Save.
+function showFieldError(form, name, message) {
+  const input = form.elements[name];
+  const note = document.createElement("p");
+  note.className = "field-error";
+  note.id = `${input.id || name}-error`;
+  note.textContent = message;
+  input.insertAdjacentElement("afterend", note);
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-describedby", note.id);
+  input.focus({ preventScroll: true });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  input.addEventListener("input", () => clearFieldError(form), { once: true });
+}
+
+function clearFieldError(form) {
+  form.querySelectorAll(".field-error").forEach((note) => note.remove());
+  form.querySelectorAll('[aria-invalid="true"]').forEach((input) => {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  });
 }

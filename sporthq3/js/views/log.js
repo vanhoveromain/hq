@@ -4,13 +4,14 @@
 //   #/log/new      -> empty form (see logForm.js)
 //   #/log/<id>     -> form to edit that activity
 
-import { listActivities } from "../storage.js?v=202612211159";
-import { SPORTS, sportIcon, sessionTypeLabel, getSport, getSessionType } from "../rules.js?v=202612211159";
-import { startOfWeek, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612211159";
-import { formatDuration, formatHours, formatKm, formatSpeed, escapeHtml, numHtml, rpeLevel } from "../utils/format.js?v=202612211159";
-import { sportBadge } from "../utils/plan.js?v=202612211159";
-import * as logForm from "./logForm.js?v=202612211159";
-import * as statsView from "./stats.js?v=202612211159";
+import { listActivities } from "../storage.js?v=202612202336";
+import { SPORTS, sportIcon, sessionTypeLabel, getSport, getSessionType } from "../rules.js?v=202612202336";
+import { startOfWeek, formatDayLabel, formatWeekLabel } from "../utils/dates.js?v=202612202336";
+import { formatDuration, formatHours, formatKm, formatSpeed, escapeHtml, numHtml, rpeLevel } from "../utils/format.js?v=202612202336";
+import { sportBadge } from "../utils/plan.js?v=202612202336";
+import * as logForm from "./logForm.js?v=202612202336";
+import * as statsView from "./stats.js?v=202612202336";
+import { showLoadError } from "../utils/loadError.js?v=202612202336";
 
 const PAGE_SIZE = 30;
 const SEARCH_WAIT_MS = 350; // search once you stop typing for this long (not at every letter)
@@ -42,7 +43,7 @@ async function renderList(container) {
              aria-label="Search your activities" autocomplete="off" enterkeyhint="search">
       <select id="type-filter" class="type-filter" aria-label="Filter by session type" hidden></select>
     </div>
-    <div id="activity-list"><p class="muted loading" role="status">Loading…</p></div>
+    <div id="activity-list"><p class="muted">Loading…</p></div>
     <button id="load-more" class="button load-more" hidden>Load more</button>
     <p id="list-status" class="status" role="status"></p>
     </div>
@@ -85,7 +86,7 @@ async function renderList(container) {
     activities = [];
     moreButton.hidden = true;
     status.textContent = "";
-    listEl.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+    listEl.innerHTML = `<p class="muted">Loading…</p>`;
     loadPage();
   }
 
@@ -104,8 +105,15 @@ async function renderList(container) {
       // A full page means there may be more; a short page means we reached the end.
       moreButton.hidden = page.length < PAGE_SIZE;
     } catch (error) {
-      status.textContent = "Could not load activities: " + error.message;
-      status.className = "status error";
+      if (asked !== request) return;
+      if (!activities.length) {
+        // First page: the error replaces "Loading…" (42 F4: both showed at once).
+        showLoadError(listEl, "Could not load activities: " + error.message, reload);
+      } else {
+        // "Load more" failed: the list stays, the button can be tapped again.
+        status.textContent = "Could not load more activities: " + error.message;
+        status.className = "status error";
+      }
     }
     moreButton.disabled = false;
   }

@@ -7,18 +7,18 @@ import {
   listRaces, getRace, saveRace, deleteRace, listTrainingBlocks, listRaceSessions, listRaceActivities, listPlannedSessions, listRunsOn, linkActivityToRace,
   listPersonalBests, savePersonalBest,
   addChecklistItems, updateChecklistItem, deleteChecklistItem, findLastChecklist,
-} from "../storage.js?v=202612211159";
-import { releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612211159";
-import { RACE_STATUSES, STARTER_CHECKLIST, RACE_ROUTINE, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211159";
-import { todayISO, formatDayLabel, startOfWeek, addDays, parseISODate } from "../utils/dates.js?v=202612211159";
-import { escapeHtml, formatDuration, parseDuration, formatSpeed, formatKm, numHtml } from "../utils/format.js?v=202612211159";
-import { sportBadge } from "../utils/plan.js?v=202612211159";
-import { blockWeek } from "./blocks.js?v=202612211159";
-import { addRaceRoutine, moveRaceRoutine, removeRaceRoutine } from "../utils/raceRoutine.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { askConfirm } from "../utils/confirm.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612202336";
+import { RACE_STATUSES, STARTER_CHECKLIST, RACE_ROUTINE, sportIcon, sessionTypeLabel } from "../rules.js?v=202612202336";
+import { todayISO, formatDayLabel, startOfWeek, addDays, parseISODate } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatDuration, parseDuration, formatSpeed, formatKm, numHtml } from "../utils/format.js?v=202612202336";
+import { sportBadge } from "../utils/plan.js?v=202612202336";
+import { blockWeek } from "./blocks.js?v=202612202336";
+import { addRaceRoutine, moveRaceRoutine, removeRaceRoutine } from "../utils/raceRoutine.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { askConfirm } from "../utils/confirm.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612202336";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderRace(container, null);
@@ -49,7 +49,7 @@ async function renderList(container) {
   container.innerHTML = `
     <div class="wide-page">
     <a href="#/races/new" class="button primary add-button" aria-label="Add a race"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">Add a race</span></a>
-    <div id="race-list"><p class="muted loading" role="status">Loading…</p></div>
+    <div id="race-list"><p class="muted">Loading…</p></div>
     </div>
   `;
   const listEl = container.querySelector("#race-list");
@@ -67,11 +67,11 @@ async function renderList(container) {
       <section class="week">
         <h2 class="week-title"><span>${icon("flag")} Upcoming</span><span class="muted">${upcoming.length}</span></h2>
         ${upcoming.length ? `<div class="card-grid">${upcoming.map((r) => raceCardHtml(r, today, "upcoming")).join("")}</div>`
-          : `<div class="card placeholder empty-state">
-              <p><strong>No race coming up</strong></p>
-              <p class="muted">${ideas.length ? "Add one, or give one of your ideas below a date." : "Add the next race you want to run: its countdown, goal and checklist show here."}</p>
-              <a href="#/races/new" class="button">${icon("plus")} Add a race</a>
-            </div>`}
+          : races.length
+            ? `<p class="muted">No race booked. Set a race to "To register" or "Registered" (with a date) to see it here.</p>`
+            // No race at all (41 B8): say how to start, with the button right here.
+            : `<p class="muted">No races yet. Add the races you've booked, or ones you're thinking about (no date needed).</p>
+               <a class="button small-button" href="#/races/new">Add a race</a>`}
       </section>
       ${past.length ? `
         <details class="retired" open>
@@ -209,7 +209,7 @@ function raceState(race, today) {
 // editing: true = show the details form instead of the summary.
 // focus: the id of a form box to put the cursor in (e.g. "r-date").
 async function renderRace(container, raceId, { editing = false, focus = null } = {}) {
-  container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+  container.innerHTML = `<p class="muted">Loading…</p>`;
   let race = null;
   let blocks = [];
   let runs = [];
@@ -255,7 +255,7 @@ async function renderRace(container, raceId, { editing = false, focus = null } =
       </div>
       ${hasSide ? `
         <aside class="race-side">
-          <section class="card" id="routine"><p class="muted loading" role="status">Loading…</p></section>
+          <section class="card" id="routine"><p class="muted">Loading…</p></section>
           <section class="card" id="checklist"></section>
         </aside>` : ""}
     </div>

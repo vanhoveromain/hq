@@ -5,7 +5,7 @@
 // another screen inside <main>. This is a "hash router", like Sport HQ.
 
 import { HQ_BASE, IS_PREVIEW } from "./hqBase.js";
-import { requireLogin, loginUrl, onAuthChange, runRollover } from "./storage.js";
+import { requireLogin, loginUrl, onAuthChange, runRollover, listMyHqs } from "./storage.js";
 import * as homeView from "./views/home.js";
 import * as projectView from "./views/project.js";
 import * as prioritiesView from "./views/priorities.js";
@@ -129,6 +129,19 @@ async function rollover() {
   }
 }
 
+function showNoAccess() {
+  document.body.classList.add("is-locked"); // hides the tabs, search and "+"
+  titleEl.textContent = "";
+  document.title = "Tasks HQ";
+  viewEl.innerHTML = `
+    <section class="unlock">
+      <h1>No access to Tasks HQ</h1>
+      <p class="muted">Your account can't open Tasks HQ. Your HQs are on the portal.</p>
+      <a class="btn" href="${HQ_BASE.startsWith("/") ? HQ_BASE : "https://ownhq.app/"}">Go to my HQs</a>
+    </section>
+  `;
+}
+
 async function afterUnlock() {
   locked = false;
   await rollover();
@@ -154,6 +167,17 @@ async function start() {
 
   // Test address: say so in the top bar, so it's never mistaken for live.
   if (IS_PREVIEW) document.body.classList.add("is-preview");
+
+  // Access (Romain, 2026-12-19): an account without 'qed' in hq_access (e.g.
+  // an Onsite-only login) gets a "no access" screen instead of an empty
+  // Tasks HQ. Unknown list (no network, nothing remembered): let in as before.
+  // This hides the app; the data itself is protected by RLS (own rows only).
+  const hqs = await listMyHqs().catch(() => null);
+  if (Array.isArray(hqs) && !hqs.includes("qed")) {
+    showNoAccess();
+    document.documentElement.dataset.ready = "true";
+    return;
+  }
 
   if (!locked) await rollover();
   document.documentElement.dataset.ready = "true";

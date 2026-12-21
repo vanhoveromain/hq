@@ -126,9 +126,15 @@
     questions, 40c deletes (+ Retire / Archive instead), 40d Save anyway / Replace / Not run / Remove routine / Clear
     session, 40e weigh-in, PB record and Remove from plan = Undo toast instead of a question, 40f docs. Built on the
     draft (one commit each), merged to main 2026-12-16 (version 202612161734)
-41. Empty states round (2026-12-21, follow-up of 39): 41a Body Trend card when no weigh-ins, 41b Home / Me tiles
-    (dashed "add your first…" prompt; Me no longer says "No weigh-in yet" while loading), 41c Races "No race coming
-    up" card, 41d "Loading…" waits 400 ms. Built on the draft (one commit), before / after preview page
+41. "I'm not a designer" round 2 (2026-12-20, Rom asked for it with a before / after preview first; this time on the
+    REAL screens, fake database): A1 race / block cards keep their own height on a phone, A2 Home laptop columns
+    balanced, A3 log form "More…" chip, A4 planner done card = what you logged, B5–B8 empty states (Body, Home load,
+    Me / Home tiles, Races), C9 spacing tokens. Built on the draft (one commit each), merged to main 2026-12-20
+    (version 202612202312, together with the save-flow fixes)
+42. Fixes from the "criticize my app" review (2026-12-20, score 73.7/100 preliminary; Rom picked F1–F4): F1 log form
+    errors under the box + cursor there, F2 summary Edit in its corner (laptop), F3 tab bar first for the keyboard,
+    F4 one "could not load" message with Try again. Built on the draft (one commit each), merged to main 2026-12-20
+    (version 202612202336)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.
@@ -183,19 +189,63 @@ Multi-user, social, payments, Strava/Garmin sync, nutrition, life organisation.
 - Notion "Sport HQ2" is read-only for this project: never create, edit or delete anything there.
 
 ## Decisions log
-- 2026-12-21: empty states round (41; no migration). RULE: "nothing saved yet" is never shown as a hidden card, and
-  never shown while still loading or after a failed load. dashboard.js emptyTile(el, { href, iconName, label,
-  prompt }) = a dashed, flat tile (.dash-tile.is-empty) with one violet line saying what to do ("Add your first
-  weigh-in ›") that opens the screen where you do it; used on Home (Weight, Shoes) and Me (Body & goals, Shoes,
-  Training blocks: "Plan your next block"). drawShoes now returns false when no pair is in use (callers choose
-  the empty tile). Home's Season, 10k and Block tiles stay hidden when empty (not every athlete plays football /
-  has a 10k time; the block shows on the race card). Me tiles start as "Loading…" and show "Could not load" on an
-  error (they used to say "No weigh-in yet" from the start). Body: no weigh-ins = the Trend card with "No
-  weigh-ins yet" + how the chart starts (was hidden). Races: no upcoming race = a dashed card "No race coming up"
-  + Add a race button (text adapts when ideas exist). .empty-state = bold line + muted explanation (max 46ch) +
-  optional button; no decorative icon. Every "Loading…" has class .loading (+ role="status"): it fades in after
-  400 ms, so a quick screen never flashes the word. Checked on the preview page (empty.html in the before / after
-  artifact; light / dark, 390px / 1100px); the real screens need Rom's login.
+- 2026-12-20: review fixes (42; no migration), from Claude's "criticize my app" review (fake database, 1440 / 768 /
+  390 / 320px, light / dark). F1 log form: readForm's errors carry `field`; the message is a .field-error under that
+  box (aria-invalid + aria-describedby), the cursor moves there and the box scrolls to the middle of the screen; it
+  goes when you type in the box or at the next Save. Before: the message was the #form-status line, below the screen
+  on a phone and behind the Save bar (Save looked like it did nothing). Non-field errors still use #form-status.
+  F2 race / block / idea summary on a laptop: ".race-sum > .sum-edit { position: absolute }" (39's ".small-button {
+  position: relative }" came later in the file and won, so Edit sat top left above the pill). F3 index.html: the
+  <nav id="tabbar"> (aria-label "Main") now comes BEFORE <main>; both bars are fixed by CSS, so nothing moved (10
+  screens pixel-identical) but the keyboard goes Sport HQ -> Home … Me -> the page (the tabs came after the whole
+  page). F4 utils/loadError.js showLoadError(el, message, retry) = one red message + "Try again" (role="alert").
+  Home: a failing card is hidden and ONE #dash-error box at the top says "Could not load everything on Home: …";
+  Try again draws Home again (with no connection the same error showed in 9 cards). Log: a failing first page
+  replaces "Loading…" with the message + Try again (reload); a failing "Load more" keeps the list and says so in the
+  status line. Other screens keep their own "Could not load …" text (no retry yet). Not done from the review: F5
+  (main has aria-live="polite": a screen reader may read the whole screen after every redraw; untested), F6 (320px
+  cut labels), F7 (plain "Loading…" text).
+  Merged to main 2026-12-20 (version 202612202336).
+- 2026-12-20: week review nudge fix (no migration). Home showed "Your week is done: two minutes to look back?" on a
+  Sunday (and "Last week is done" on Mon / Tue) even when that week had nothing planned and nothing logged.
+  dashboard.js drawReviewNudge now also loads that week's planned sessions and activities (with the review, in
+  parallel) and shows no nudge when both are empty. Skipped sessions still count as planned (a week you planned and
+  skipped is worth a look back). Checked on the fake database: empty week = no nudge, full week = nudge.
+  Merged to main 2026-12-20 (version 202612202316).
+- 2026-12-20: "I'm not a designer" round 2 (41; no migration). Reviewed on the REAL screens this time: a fake
+  in-memory database stands in for hq-home/auth.js (Playwright serves a mock /_hq/auth.js with made-up data; nothing
+  committed, no login, no real data), phone 390px / laptop 1000 + 1280px, light / dark, full and empty data. Rom saw
+  before / after screenshots before the merge. A1 phone: race / block card grids used grid-auto-rows 1fr on ONE
+  column, so every card took the tallest card's height (empty bottom halves); equal heights now only >= 1000px
+  (cards side by side). A2 Home laptop: the tiles moved from .dash-side to .dash-main under This week (dashboard.js;
+  phone order unchanged, CSS order), the right column keeps race + training load; tiles = one row from 1200px
+  (auto-fit, min 128px), 2 per row below (at 1000px 4 in a row cut "Season 2026–27"). Left column still fits one
+  screen (28b's aim). A3 log form "More…": the frame of a type chip (40px, border, white) with violet text (it had
+  half of the .chip-button look). A4 planner done card: the main line = what you logged ("47:00 · 8.1 km", no
+  "Logged:" prefix), a second line "plan 45:00 · 8 km" only when the plan differs; before it was
+  "45:00 · 8 km · Logged: 47:00 · 8.1 km" (3 lines in a laptop column). B5 Body: no weigh-in = a Trend card that says
+  what comes there and how to start (was hidden); PB hint "Found in your 0 logged runs…" = "Your bests fill in by
+  themselves from the runs you log…"; "Records added by hand (0)" = "Add a record by hand". B6 Home training load with
+  nothing logged in 8 weeks and nothing planned = one line + "Log a session" (was 0h / avg 0h / 8 empty columns).
+  B7 Home / Me tiles: an odd LAST visible tile spans the row (`:nth-child(odd of :not([hidden]))` +
+  `:nth-last-child(1 of :not([hidden]))`; not on Home's one-row laptop tiles). B8 Races with no race at all: "No
+  races yet…" + an inline "Add a race" button (the existing text stays when races exist but none is upcoming).
+  C9 spacing tokens --space-4 … --space-64 (the HQ brand's 4px scale: 4/8/12/16/20/24/32/40/48/64) in :root; every
+  on-scale gap / padding / margin value (383) now uses them; off-scale values (2, 6, 10, 14, 18px…) and negative
+  margins left as they were on purpose (moving them would shift screens). Checked: 22 screens pixel-identical before
+  / after C9. New CSS in a "Step 41" section at the END of style.css, one block per point. Seen in passing, not
+  changed: Home's "Your week is done" review nudge also shows on a Sunday with nothing planned or logged (fixed the
+  same day, see the entry above).
+  Merged to main 2026-12-20 (version 202612202312).
+- 2026-12-20: save-flow fixes (no migration), from Claude's quick code review. 1) toast.js awaits the Undo action
+  and catches its error once for every Undo: a failed Undo shows "Could not undo: …" (it failed silently before;
+  one-tap Done and the auto-link Undo had no handling of their own). 2) No duplicate activity on retry: the log
+  form keeps the activity's id once it exists (savedId), so Save after a half-failed save (match card, or ticking
+  the planned session) updates that activity; saveActivity's error carries error.savedActivity when only the match
+  card failed; a NEW activity no longer sends the "delete its match card" request. 3) Deleting an activity (log
+  form) and one-tap Done's Undo reopen the planned session FIRST, then delete; if the delete fails the session is
+  put back as it was (done, linked, frozen details). Rom tested each one locally (DevTools offline / blocked
+  requests). Merged to main 2026-12-20 (version 202612201844).
 - 2026-12-16: "are you sure?" round (40; no migration). RULE: never call window.confirm() in this app; use
   js/utils/confirm.js. askConfirm({ title, message, confirmLabel, danger, cancelLabel }) -> true / false;
   askChoice({ title, message, choices: [{ value, label, kind: "primary" | "danger" | "secondary" }], cancelLabel })

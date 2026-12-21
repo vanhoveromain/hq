@@ -1,10 +1,10 @@
 // Settings (opened from the Me tab): account, password, muted warnings, JSON backup.
 
-import { signOut, setPassword, exportAllData, getMutedWarnings, saveMutedWarnings } from "../storage.js?v=202612211159";
-import { escapeHtml } from "../utils/format.js?v=202612211159";
-import { todayISO, formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { showShortcuts } from "../utils/shortcuts.js?v=202612211159";
+import { signOut, setPassword, exportAllData, getMutedWarnings, saveMutedWarnings } from "../storage.js?v=202612202336";
+import { escapeHtml } from "../utils/format.js?v=202612202336";
+import { todayISO, formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { showShortcuts } from "../utils/shortcuts.js?v=202612202336";
 
 const MIN_PASSWORD_LENGTH = 12;
 const LAST_EXPORT_KEY = "sporthq3.lastExport"; // remembered on this device only
@@ -40,7 +40,7 @@ export function render(container, { user }) {
       <h2>${icon("bell-off")} Muted warnings</h2>
       <p class="muted">Warnings you marked "this is my normal pattern" in the plan. They aren't counted,
         popped up or shown on Home (the plan still shows them, greyed).</p>
-      <div id="muted-list"><p class="muted small loading" role="status">Loading…</p></div>
+      <div id="muted-list"><p class="muted small">Loading…</p></div>
     </section>
 
     <section class="card">

@@ -2,16 +2,16 @@
 // numbers, personal bests), small tiles to Body & goals, Shoes, Training
 // blocks and the football season, then Settings (also the gear in the top bar).
 
-import { listActivitiesBetween, listRunsWithTimes, listPersonalBests, listWeighIns, getSettings, listTrainingBlocks } from "../storage.js?v=202612211159";
-import { PB_DISTANCES } from "../rules.js?v=202612211159";
-import { todayISO, formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612211159";
-import { autoPersonalBests, distanceKeyOf } from "../utils/body.js?v=202612211159";
-import { overview } from "../utils/stats.js?v=202612211159";
-import { setTopbarAction } from "../utils/topbar.js?v=202612211159";
-import { drawFootball, drawShoes, emptyTile } from "./dashboard.js?v=202612211159";
-import { blockWeek } from "./blocks.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
+import { listActivitiesBetween, listRunsWithTimes, listPersonalBests, listWeighIns, getSettings, listTrainingBlocks } from "../storage.js?v=202612202336";
+import { PB_DISTANCES } from "../rules.js?v=202612202336";
+import { todayISO, formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { escapeHtml, formatDuration, formatHours, numHtml } from "../utils/format.js?v=202612202336";
+import { autoPersonalBests, distanceKeyOf } from "../utils/body.js?v=202612202336";
+import { overview } from "../utils/stats.js?v=202612202336";
+import { setTopbarAction } from "../utils/topbar.js?v=202612202336";
+import { drawFootball, drawShoes } from "./dashboard.js?v=202612202336";
+import { blockWeek } from "./blocks.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
 
 // Short names for the PB row (the full ones are in Body & goals).
 const PB_SHORT = { "5k": "5k", "10k": "10k", half: "Half", marathon: "Marathon" };
@@ -40,21 +40,21 @@ export function render(container, { user } = {}) {
 
       <a class="card me-pbs" id="me-pbs" href="#/body">
         <span class="dash-head"><span class="section-label">Personal bests</span>${icon("chevron-right", { className: "is-muted" })}</span>
-        <span class="me-pb-row" id="me-pb-row"><span class="muted small loading">Loading…</span></span>
+        <span class="me-pb-row" id="me-pb-row"><span class="muted small">Loading…</span></span>
       </a>
 
       <div class="dash-tiles me-tiles">
         <a class="dash-tile" id="me-body" href="#/body">
           <span class="tile-label">${icon("scale")} Body &amp; goals</span>
-          <span class="tile-value muted small loading">Loading…</span>
+          <span class="tile-value muted small">No weigh-in yet</span>
         </a>
         <a class="dash-tile" id="me-shoes" href="#/shoes">
           <span class="tile-label">${icon("footprints")} Shoes</span>
-          <span class="tile-value muted small loading">Loading…</span>
+          <span class="tile-value muted small">No shoes yet</span>
         </a>
         <a class="dash-tile" id="me-blocks" href="#/blocks">
           <span class="tile-label">${icon("book-open")} Training blocks</span>
-          <span class="tile-value muted small loading">Loading…</span>
+          <span class="tile-value muted small">No block now</span>
         </a>
         <a class="dash-tile" id="me-season" href="#/log/stats" hidden></a>
       </div>
@@ -67,16 +67,11 @@ export function render(container, { user } = {}) {
   const $ = (id) => container.querySelector(id);
   // Each part loads on its own; one failing never blocks the others.
   const quietly = (task) => task().catch(() => {});
-  // A tile that failed says so (it used to keep "No weigh-in yet", which read as "nothing saved").
-  const tile = (el, task) => task().catch(() => {
-    const value = el.querySelector(".tile-value");
-    if (value) { value.classList.remove("loading"); value.textContent = "Could not load"; }
-  });
   quietly(() => drawYear($("#me-year"), year, today));
   quietly(() => drawBests($("#me-pb-row")));
-  tile($("#me-body"), () => drawBody($("#me-body")));
-  tile($("#me-blocks"), () => drawBlocks($("#me-blocks"), today));
-  tile($("#me-shoes"), () => drawShoesTile($("#me-shoes")));
+  quietly(() => drawBody($("#me-body")));
+  quietly(() => drawBlocks($("#me-blocks"), today));
+  quietly(() => drawShoesTile($("#me-shoes")));
   quietly(() => drawFootball($("#me-season"), today));
 }
 
@@ -124,10 +119,7 @@ async function drawBests(el) {
 // Weight + progress to the goal (bar).
 async function drawBody(el) {
   const [weighIns, settings] = await Promise.all([listWeighIns(), getSettings()]);
-  if (!weighIns.length) {
-    emptyTile(el, { href: "#/body", iconName: "scale", label: "Body & goals", prompt: "Add your first weigh-in" });
-    return;
-  }
+  if (!weighIns.length) return;
   const latest = weighIns[weighIns.length - 1];
   const start = settings.start_weight_kg != null ? Number(settings.start_weight_kg) : Number(weighIns[0].weight_kg);
   const target = settings.target_weight_kg != null ? Number(settings.target_weight_kg) : null;
@@ -150,10 +142,7 @@ async function drawBlocks(el, today) {
   const current = blocks.find((b) => b.start_date <= today && b.end_date >= today);
   const next = blocks.filter((b) => b.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
   const block = current || next;
-  if (!block) {
-    emptyTile(el, { href: "#/blocks", iconName: "book-open", label: "Training blocks", prompt: "Plan your next block" });
-    return;
-  }
+  if (!block) return;
   const note = current
     ? `week ${numHtml(blockWeek(current, today).current)}<span class="unit"> of ${blockWeek(current, today).total}</span>`
     : `starts ${escapeHtml(formatDayLabel(next.start_date))}`;
@@ -165,9 +154,6 @@ async function drawBlocks(el, today) {
 
 // Shoes: the same tile as Home (most worn pair, amber when it's getting worn).
 async function drawShoesTile(el) {
-  if (!(await drawShoes(el))) {
-    emptyTile(el, { href: "#/shoes", iconName: "footprints", label: "Shoes", prompt: "Add your running shoes" });
-    return;
-  }
+  await drawShoes(el);
   el.querySelector(".tile-label").innerHTML = `${icon("footprints")} Shoes`;
 }

@@ -13,15 +13,15 @@
 import {
   listSessionTemplates, getSessionTemplate, saveSessionTemplate, deleteSessionTemplate,
   getPlannedSession, listPlannedSessions, createPlannedSession, updatePlannedSession,
-} from "../storage.js?v=202612211159";
-import { askChoice } from "../utils/confirm.js?v=202612211159";
-import { showToast } from "../utils/toast.js?v=202612211159";
-import { SPORTS, getSport, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211159";
-import { escapeHtml, formatDuration, parseDuration, parseDecimal } from "../utils/format.js?v=202612211159";
-import { startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612211159";
-import { isCustomSession, isPlainSession, canAdjustSession, snapshotOf, sessionName, sportBadge } from "../utils/plan.js?v=202612211159";
-import { icon } from "../utils/icons.js?v=202612211159";
-import { withCircuits, inCircuit, circuitCount } from "../utils/circuits.js?v=202612211159";
+} from "../storage.js?v=202612202336";
+import { askChoice } from "../utils/confirm.js?v=202612202336";
+import { showToast } from "../utils/toast.js?v=202612202336";
+import { SPORTS, getSport, sportIcon, sessionTypeLabel } from "../rules.js?v=202612202336";
+import { escapeHtml, formatDuration, parseDuration, parseDecimal } from "../utils/format.js?v=202612202336";
+import { startOfWeek, formatDayLabel } from "../utils/dates.js?v=202612202336";
+import { isCustomSession, isPlainSession, canAdjustSession, snapshotOf, sessionName, sportBadge } from "../utils/plan.js?v=202612202336";
+import { icon } from "../utils/icons.js?v=202612202336";
+import { withCircuits, inCircuit, circuitCount } from "../utils/circuits.js?v=202612202336";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderEditor(container, null);
@@ -35,7 +35,7 @@ export function render(container, { params = [] } = {}) {
 async function renderList(container) {
   container.innerHTML = `
     <a href="#/catalogue/new" class="button primary add-button" aria-label="New session"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">New session</span></a>
-    <div id="catalogue-list"><p class="muted loading" role="status">Loading…</p></div>
+    <div id="catalogue-list"><p class="muted">Loading…</p></div>
   `;
   const listEl = container.querySelector("#catalogue-list");
 
@@ -108,7 +108,7 @@ export async function renderEditor(container, templateId, custom = null) {
   if (custom) return renderCustomEditor(container, custom);
   let template = null;
   if (templateId) {
-    container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+    container.innerHTML = `<p class="muted">Loading…</p>`;
     try {
       template = await getSessionTemplate(templateId);
     } catch (error) {
@@ -157,7 +157,7 @@ export async function renderEditor(container, templateId, custom = null) {
 async function renderCustomEditor(container, { date, plannedId }) {
   let planned = null;
   if (plannedId) {
-    container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
+    container.innerHTML = `<p class="muted">Loading…</p>`;
     try {
       planned = await getPlannedSession(plannedId);
     } catch (error) {
