@@ -2142,3 +2142,13 @@ input[aria-invalid="true"]:focus, input[aria-invalid="true"]:focus-visible { out
 .activity-head { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
 .activity-head .activity-title { flex: 1; min-width: 0; }
 .activity-head .activity-date { flex: none; white-space: nowrap; }
+
+/* ------------------------------------------------------------------
+   Step 45: review fixes
+   ------------------------------------------------------------------ */
+/* 45b Me on a small phone (320px): the three year numbers ("104h27") ran off
+   the screen and the page scrolled sideways; tile labels may wrap there. */
+@media (max-width: 359px) {
+  .me-year .num { font-size: 1.45rem; }
+  .me-page .tile-label { white-space: normal; }
+}
