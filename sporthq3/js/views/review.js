@@ -34,7 +34,7 @@ export async function render(container, { params = [] } = {}) {
         : `<span class="nav-spacer" aria-hidden="true"></span>`}
     </div>
     <a class="today-link" href="#/planner/${monday}">${icon("calendar")} Open this week in the plan</a>
-    <div id="review-body"><p class="muted">Loading…</p></div>
+    <div id="review-body"><p class="muted loading" role="status">Loading…</p></div>
   `;
   const body = container.querySelector("#review-body");
 

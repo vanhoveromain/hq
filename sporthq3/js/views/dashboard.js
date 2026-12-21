@@ -41,7 +41,7 @@ export function render(container) {
       <div class="dash-error" id="dash-error" hidden></div>
       <div class="dash-main">
         <section class="dash-hero" id="dash-hero">
-          <div id="dash-today"><p>Loading…</p></div>
+          <div id="dash-today"><p class="loading" role="status">Loading…</p></div>
           <div class="hero-missed" id="dash-missed" hidden></div>
         </section>
         <a class="card dash-strip" id="dash-strip" href="#/planner" hidden>
@@ -53,7 +53,7 @@ export function render(container) {
           <section class="card dash-card dash-note" id="dash-review" hidden></section>
           <div id="dash-load-notes"></div>
         </div>
-        <section class="card dash-card" id="dash-week"><p class="muted">Loading…</p></section>
+        <section class="card dash-card" id="dash-week"><p class="muted loading" role="status">Loading…</p></section>
         <!-- The tiles sit under This week on a laptop (41 A2): the left column was
              half as tall as the right one. Phone: CSS order, unchanged. -->
         <div class="dash-tiles">
@@ -68,7 +68,7 @@ export function render(container) {
         <section class="card dash-card dash-race" id="dash-race" hidden></section>
         <!-- In the right column on a laptop (28b), so the left one (Today + This week
              + tiles) fits one screen; on a phone CSS order puts it after This week. -->
-        <section class="card dash-card" id="dash-load"><p class="muted">Loading…</p></section>
+        <section class="card dash-card" id="dash-load"><p class="muted loading" role="status">Loading…</p></section>
       </div>
     </div>
   `;
@@ -101,7 +101,10 @@ export function render(container) {
   card($("#tile-block"), async () => drawBlockTile($("#tile-block"), today, await race));
   card($("#tile-weight"), () => drawWeight($("#tile-weight")));
   card($("#tile-football"), () => drawFootball($("#tile-football"), today));
-  card($("#tile-shoes"), () => drawShoes($("#tile-shoes")));
+  card($("#tile-shoes"), async () => {
+    const shown = await drawShoes($("#tile-shoes"));
+    if (!shown) emptyTile($("#tile-shoes"), { href: "#/shoes", iconName: "footprints", label: "Shoes", prompt: "Add your running shoes" });
+  });
   card($("#tile-pb"), () => drawBest($("#tile-pb")));
 }
 
@@ -529,7 +532,10 @@ async function drawBlockTile(el, today, shownBlockId) {
 
 async function drawWeight(el) {
   const [weighIns, settings] = await Promise.all([listWeighIns(), getSettings()]);
-  if (!weighIns.length) return;
+  if (!weighIns.length) {
+    emptyTile(el, { href: "#/body", iconName: "scale", label: "Weight", prompt: "Add your first weigh-in" });
+    return;
+  }
   const latest = weighIns[weighIns.length - 1];
   const start = settings.start_weight_kg != null ? Number(settings.start_weight_kg) : Number(weighIns[0].weight_kg);
   const target = settings.target_weight_kg != null ? Number(settings.target_weight_kg) : null;
@@ -563,13 +569,26 @@ export async function drawFootball(el, today) {
     <span class="tile-note">${sum("goals")} G · ${sum("assists")} A · ${sum("minutes_played")}′</span>`;
 }
 
+// A tile for something not started yet (43a): dashed, says what to do
+// ("Add your first weigh-in"), opens the screen where you do it. Used on Home
+// and Me, so "nothing yet" never looks like "still loading" or "broken".
+export function emptyTile(el, { href, iconName, label, prompt }) {
+  el.href = href;
+  el.hidden = false;
+  el.classList.add("is-empty");
+  el.innerHTML = `
+    <span class="tile-label">${icon(iconName)} ${escapeHtml(label)}</span>
+    <span class="tile-prompt">${escapeHtml(prompt)} <span aria-hidden="true">›</span></span>`;
+}
+
 // The most worn pair still in use (amber note when it's getting worn).
+// Returns false when no pair is in use (the caller decides what to show).
 export async function drawShoes(el) {
   const [shoes, distances] = await Promise.all([listShoes(), getShoeDistances()]);
   const inUse = shoes.filter((s) => !s.retired)
     .map((shoe) => ({ shoe, km: (distances[shoe.id] || { km: 0 }).km }))
     .sort((a, b) => b.km - a.km);
-  if (!inUse.length) return;
+  if (!inUse.length) return false;
   const { shoe, km } = inUse[0];
   const status = shoeStatus(km);
   el.href = "#/shoes";
@@ -578,6 +597,7 @@ export async function drawShoes(el) {
     <span class="tile-label">${icon("footprints")} Shoes</span>
     <span class="tile-value">${numHtml(km.toFixed(0), "km")}</span>
     <span class="tile-note ${status === "ok" ? "" : "is-warning"}">${escapeHtml(shoe.name)}${status === "replace" ? " · replace" : status === "warn" ? " · getting worn" : ""}</span>`;
+  return true;
 }
 
 // The 10k record typed in Body & goals (the one Rom tracks), if there is one.

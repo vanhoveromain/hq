@@ -156,7 +156,7 @@ async function drawWeek(container, monday) {
     <p id="week-empty" class="muted week-summary" hidden>Nothing planned yet. Tap + on a day, or
       <span class="phone-only">⋯ (top right)</span><span class="laptop-only">the links above</span> to copy last week or apply a template.</p>
     <div id="week-load"></div>
-    <div id="days" class="days"><p class="muted">Loading…</p></div>
+    <div id="days" class="days"><p class="muted loading" role="status">Loading…</p></div>
     </div>
   `;
 
@@ -1017,7 +1017,7 @@ async function drawMonth(container, month) {
     </div>
     <div class="month card">
       <div class="month-head">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<span>${d}</span>`).join("")}</div>
-      <div id="month-grid" class="month-grid"><p class="muted">Loading…</p></div>
+      <div id="month-grid" class="month-grid"><p class="muted loading" role="status">Loading…</p></div>
     </div>
     </div>
   `;

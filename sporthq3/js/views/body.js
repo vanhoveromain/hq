@@ -26,7 +26,7 @@ export function render(container) {
   container.innerHTML = `
     <!-- Laptop: weight + PBs on the left, the chart on the right -->
     <div class="body-page">
-      <section class="card" id="weight-card"><p class="muted">Loading…</p></section>
+      <section class="card" id="weight-card"><p class="muted loading" role="status">Loading…</p></section>
       <section class="card" id="chart-card" hidden></section>
       <section class="card" id="pb-card"><p class="muted">Looking for your personal bests…</p></section>
     </div>

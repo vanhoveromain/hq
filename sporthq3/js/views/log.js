@@ -43,7 +43,7 @@ async function renderList(container) {
              aria-label="Search your activities" autocomplete="off" enterkeyhint="search">
       <select id="type-filter" class="type-filter" aria-label="Filter by session type" hidden></select>
     </div>
-    <div id="activity-list"><p class="muted">Loading…</p></div>
+    <div id="activity-list"><p class="muted loading" role="status">Loading…</p></div>
     <button id="load-more" class="button load-more" hidden>Load more</button>
     <p id="list-status" class="status" role="status"></p>
     </div>
@@ -86,7 +86,7 @@ async function renderList(container) {
     activities = [];
     moreButton.hidden = true;
     status.textContent = "";
-    listEl.innerHTML = `<p class="muted">Loading…</p>`;
+    listEl.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
     loadPage();
   }
 

@@ -40,7 +40,7 @@ export function render(container, { user }) {
       <h2>${icon("bell-off")} Muted warnings</h2>
       <p class="muted">Warnings you marked "this is my normal pattern" in the plan. They aren't counted,
         popped up or shown on Home (the plan still shows them, greyed).</p>
-      <div id="muted-list"><p class="muted small">Loading…</p></div>
+      <div id="muted-list"><p class="muted small loading" role="status">Loading…</p></div>
     </section>
 
     <section class="card">

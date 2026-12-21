@@ -35,7 +35,7 @@ export function render(container, { params = [] } = {}) {
 async function renderList(container) {
   container.innerHTML = `
     <a href="#/catalogue/new" class="button primary add-button" aria-label="New session"><span class="add-plus" aria-hidden="true">+</span> <span class="add-text">New session</span></a>
-    <div id="catalogue-list"><p class="muted">Loading…</p></div>
+    <div id="catalogue-list"><p class="muted loading" role="status">Loading…</p></div>
   `;
   const listEl = container.querySelector("#catalogue-list");
 
@@ -108,7 +108,7 @@ export async function renderEditor(container, templateId, custom = null) {
   if (custom) return renderCustomEditor(container, custom);
   let template = null;
   if (templateId) {
-    container.innerHTML = `<p class="muted">Loading…</p>`;
+    container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
     try {
       template = await getSessionTemplate(templateId);
     } catch (error) {
@@ -157,7 +157,7 @@ export async function renderEditor(container, templateId, custom = null) {
 async function renderCustomEditor(container, { date, plannedId }) {
   let planned = null;
   if (plannedId) {
-    container.innerHTML = `<p class="muted">Loading…</p>`;
+    container.innerHTML = `<p class="muted loading" role="status">Loading…</p>`;
     try {
       planned = await getPlannedSession(plannedId);
     } catch (error) {
