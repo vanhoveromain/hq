@@ -2133,3 +2133,12 @@ input[aria-invalid="true"]:focus, input[aria-invalid="true"]:focus-visible { out
    violet line saying what to do. Same size as the other tiles. */
 .dash-tile.is-empty { background: transparent; border-style: dashed; box-shadow: none; }
 .tile-prompt { margin-top: auto; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
+
+/* ------------------------------------------------------------------
+   Step 44: Log list, date on the title line (phone)
+   ------------------------------------------------------------------ */
+/* Title left, date right on one line; a long title wraps, the date never does.
+   Laptop: .activity-meta is hidden there (the date has its own column). */
+.activity-head { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
+.activity-head .activity-title { flex: 1; min-width: 0; }
+.activity-head .activity-date { flex: none; white-space: nowrap; }

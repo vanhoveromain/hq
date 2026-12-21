@@ -228,8 +228,8 @@ function weekHtml(week) {
 }
 
 // One line in the list. Everything you typed goes through escapeHtml.
-// Phone: title, date, then a row of numbers (step 17b: value big in the stat
-// font, unit small). Laptop: the "col-…" boxes become table columns instead.
+// Phone: title with the date at its right end (44), then a row of numbers
+// (step 17b: value big in the stat font, unit small). Laptop: the "col-…" boxes become table columns instead.
 function activityHtml(a) {
   const sport = getSport(a.sport);
   const type = getSessionType(a.sport, a.session_type);
@@ -275,10 +275,13 @@ function activityHtml(a) {
         ${sportBadge(a.sport, sportIcon)}
         <span class="col col-date">${formatDayLabel(a.activity_date)}</span>
         <span class="activity-main">
-          <span class="activity-title">${escapeHtml(typeLabel)}</span>
+          <!-- Phone (44): the date sits at the right end of the title line (one line less per row). -->
+          <span class="activity-head">
+            <span class="activity-title">${escapeHtml(typeLabel)}</span>
+            <span class="muted activity-meta activity-date">${formatDayLabel(a.activity_date)}</span>
+          </span>
           ${showTitle ? `<span class="activity-subtitle">${escapeHtml(a.title)}</span>` : ""}
           ${matchLine}
-          <span class="muted activity-meta activity-date">${formatDayLabel(a.activity_date)}</span>
           ${statRow ? `<span class="activity-meta stat-row">${statRow}</span>` : ""}
         </span>
         <span class="col">${time}</span>
