@@ -6,18 +6,18 @@ import {
   getActivity, saveActivity, deleteActivity, listShoes, getPlannedSession, findOpenPlannedSessions,
   getSessionTemplate, saveSessionTemplate, listRecentShoeIds, findSessionsLinkedTo, listPlannedSessions,
   updatePlannedSession,
-} from "../storage.js?v=202612211516";
-import { SPORTS, RPE_LABELS, getSport, getSessionType, shoeSurfaceFor, sportIcon } from "../rules.js?v=202612211516";
-import { todayISO, toISODate, startOfWeek, formatDayLabel, addDays } from "../utils/dates.js?v=202612211516";
-import { sessionName, sessionDetails, completeSession, reopenSession, addToCatalogue } from "../utils/plan.js?v=202612211516";
-import { openSheet } from "../utils/sheet.js?v=202612211516";
-import { showToast } from "../utils/toast.js?v=202612211516";
-import { askConfirm } from "../utils/confirm.js?v=202612211516";
-import { loadWorkout, clearWorkout, workoutSnapshot, recipeChanges, recipeFromWorkout, ticksDone, ticksTotal } from "../utils/workout.js?v=202612211516";
-import { parseDuration, parseDecimal, formatDuration, formatSpeed, escapeHtml, rpeLevel } from "../utils/format.js?v=202612211516";
-import { setTopbarBack, previousScreen } from "../utils/topbar.js?v=202612211516";
-import { icon } from "../utils/icons.js?v=202612211516";
-import { suggestedShoe } from "../utils/quickLog.js?v=202612211516";
+} from "../storage.js?v=202612211835";
+import { SPORTS, RPE_LABELS, getSport, getSessionType, shoeSurfaceFor, sportIcon } from "../rules.js?v=202612211835";
+import { todayISO, toISODate, startOfWeek, formatDayLabel, addDays } from "../utils/dates.js?v=202612211835";
+import { sessionName, sessionDetails, completeSession, reopenSession, addToCatalogue } from "../utils/plan.js?v=202612211835";
+import { openSheet } from "../utils/sheet.js?v=202612211835";
+import { showToast } from "../utils/toast.js?v=202612211835";
+import { askConfirm } from "../utils/confirm.js?v=202612211835";
+import { loadWorkout, clearWorkout, workoutSnapshot, recipeChanges, recipeFromWorkout, ticksDone, ticksTotal } from "../utils/workout.js?v=202612211835";
+import { parseDuration, parseDecimal, formatDuration, formatSpeed, escapeHtml, rpeLevel } from "../utils/format.js?v=202612211835";
+import { setTopbarBack, previousScreen } from "../utils/topbar.js?v=202612211835";
+import { icon } from "../utils/icons.js?v=202612211835";
+import { suggestedShoe } from "../utils/quickLog.js?v=202612211835";
 
 const LAST_SPORT_KEY = "sporthq3.lastSport"; // pre-select the sport you used last
 

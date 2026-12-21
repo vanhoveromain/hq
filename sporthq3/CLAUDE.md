@@ -143,7 +143,7 @@
     line, then the title / match line and the numbers. Built on the draft, merged to main 2026-12-21 (version 202612211516)
 45. Review fixes (2026-12-21, from Claude's second "criticize my app" review, 77.3/100 preliminary; Rom picked 1–3):
     45a planned hours include your usual time for sessions without one (≈), 45b Me at 320px, 45c no live <main>.
-    Built on the draft (one commit each)
+    Built on the draft (one commit each), merged to main 2026-12-21 (version 202612211835)
 
 ## Training rules (live in `js/rules.js`, never hardcoded in UI)
 Rules are data + small pure functions so future users can define their own.

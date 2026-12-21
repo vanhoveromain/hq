@@ -7,18 +7,18 @@ import {
   listRaces, getRace, saveRace, deleteRace, listTrainingBlocks, listRaceSessions, listRaceActivities, listPlannedSessions, listRunsOn, linkActivityToRace,
   listPersonalBests, savePersonalBest,
   addChecklistItems, updateChecklistItem, deleteChecklistItem, findLastChecklist,
-} from "../storage.js?v=202612211516";
-import { releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612211516";
-import { RACE_STATUSES, STARTER_CHECKLIST, RACE_ROUTINE, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211516";
-import { todayISO, formatDayLabel, startOfWeek, addDays, parseISODate } from "../utils/dates.js?v=202612211516";
-import { escapeHtml, formatDuration, parseDuration, formatSpeed, formatKm, numHtml } from "../utils/format.js?v=202612211516";
-import { sportBadge } from "../utils/plan.js?v=202612211516";
-import { blockWeek } from "./blocks.js?v=202612211516";
-import { addRaceRoutine, moveRaceRoutine, removeRaceRoutine } from "../utils/raceRoutine.js?v=202612211516";
-import { showToast } from "../utils/toast.js?v=202612211516";
-import { askConfirm } from "../utils/confirm.js?v=202612211516";
-import { icon } from "../utils/icons.js?v=202612211516";
-import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612211516";
+} from "../storage.js?v=202612211835";
+import { releaseWorkoutOf } from "../utils/savedWorkout.js?v=202612211835";
+import { RACE_STATUSES, STARTER_CHECKLIST, RACE_ROUTINE, sportIcon, sessionTypeLabel } from "../rules.js?v=202612211835";
+import { todayISO, formatDayLabel, startOfWeek, addDays, parseISODate } from "../utils/dates.js?v=202612211835";
+import { escapeHtml, formatDuration, parseDuration, formatSpeed, formatKm, numHtml } from "../utils/format.js?v=202612211835";
+import { sportBadge } from "../utils/plan.js?v=202612211835";
+import { blockWeek } from "./blocks.js?v=202612211835";
+import { addRaceRoutine, moveRaceRoutine, removeRaceRoutine } from "../utils/raceRoutine.js?v=202612211835";
+import { showToast } from "../utils/toast.js?v=202612211835";
+import { askConfirm } from "../utils/confirm.js?v=202612211835";
+import { icon } from "../utils/icons.js?v=202612211835";
+import { setTopbarAction, clearTopbarAction, addSummaryEditButton, setPageTitle } from "../utils/topbar.js?v=202612211835";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderRace(container, null);

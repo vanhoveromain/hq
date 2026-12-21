@@ -3,12 +3,12 @@
 //   #/shoes/new    -> form for a new pair
 //   #/shoes/<id>   -> form to edit that pair
 
-import { listShoes, getShoe, saveShoe, deleteShoe, getShoeDistances } from "../storage.js?v=202612211516";
-import { askChoice } from "../utils/confirm.js?v=202612211516";
-import { showToast } from "../utils/toast.js?v=202612211516";
-import { SHOE_RULES, SHOE_SURFACES, shoeStatus } from "../rules.js?v=202612211516";
-import { formatDayLabel } from "../utils/dates.js?v=202612211516";
-import { numHtml, escapeHtml } from "../utils/format.js?v=202612211516";
+import { listShoes, getShoe, saveShoe, deleteShoe, getShoeDistances } from "../storage.js?v=202612211835";
+import { askChoice } from "../utils/confirm.js?v=202612211835";
+import { showToast } from "../utils/toast.js?v=202612211835";
+import { SHOE_RULES, SHOE_SURFACES, shoeStatus } from "../rules.js?v=202612211835";
+import { formatDayLabel } from "../utils/dates.js?v=202612211835";
+import { numHtml, escapeHtml } from "../utils/format.js?v=202612211835";
 
 export function render(container, { params = [] } = {}) {
   if (params[0] === "new") return renderForm(container, null);
