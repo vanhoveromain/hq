@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridge 100 trail race</title>
+<meta name="claude:search" content="A browser game about running a 100 km mountain trail race. You manage one runner's effort, food, water, salt, legs and morale, choose what to do at seven aid stations, react to events and race fifteen invented rivals from noon into the night. Shows an animated mountain scene, a course profile, live standings and a race analysis at the finish. Also: ultra-trail running simulator, sports management game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Ridge 100</h1>
+  <dl id="top">
+    <div><dt>Time of day</dt><dd id="clock">12:00</dd></div>
+    <div><dt>Race time</dt><dd id="time">0h00</dd></div>
+    <div><dt>Position</dt><dd id="rank">–</dd></div>
+    <div><dt>Distance</dt><dd id="dist">0.0 km</dd></div>
+  </dl>
+</header>
+
+<div id="stage">
+  <canvas id="scene" role="img" aria-label="Your runner on the mountain trail"></canvas>
+  <p id="caption"></p>
+  <p id="banner" hidden></p>
+</div>
+<canvas id="profile" role="img" aria-label="Course profile with aid stations and runner positions"></canvas>
+
+<main>
+  <section id="setup">
+    <div class="lead">
+      <h2>100 km. 5,000 m up. One runner, your calls.</h2>
+      <p>The race starts at noon and runs into the night. Set the effort, keep your runner fed and cool, and choose what to do at seven aid stations. A race takes 10 to 15 minutes, and you can pause at any time.</p>
+      <ul>
+        <li><b>Eat early.</b> Food takes about half an hour to reach the legs. Without it, nobody finishes.</li>
+        <li><b>Vary the food.</b> The same thing again and again upsets the stomach.</li>
+        <li><b>Save the legs.</b> Fast descents feel free, and cost you later.</li>
+        <li><b>Let them go.</b> Some rivals start too fast and pay for it.</li>
+      </ul>
+      <div id="records"></div>
+    </div>
+    <form id="form">
+      <label for="name">Runner's name</label>
+      <input id="name" maxlength="18" autocomplete="off" placeholder="Your runner">
+      <fieldset><legend>Type of runner</legend><div id="types" class="cards"></div></fieldset>
+      <fieldset><legend>Pack the bag <span id="packCount"></span></legend><div id="pack"></div></fieldset>
+      <button class="go" id="start">Start the race</button>
+    </form>
+  </section>
+
+  <section id="race" hidden>
+    <div id="controls">
+      <div class="row" id="speed" role="group" aria-label="Game speed"></div>
+      <h2>Effort</h2>
+      <div class="seg" id="effort" role="group" aria-label="Effort"></div>
+      <label class="check"><input type="checkbox" id="hike" checked> <span>Hike the steep climbs <small>a little slower, saves energy and legs</small></span></label>
+      <h2>Eat <small id="gut"></small></h2>
+      <div id="foods"></div>
+      <h2>Drink <small id="flask"></small></h2>
+      <div class="seg" id="drink" role="group" aria-label="How much to drink"></div>
+    </div>
+    <div id="body">
+      <h2 id="who">Your runner</h2>
+      <div id="bars"></div>
+      <p id="next"></p>
+    </div>
+    <div id="side">
+      <h2>Standings</h2>
+      <ol id="standings"></ol>
+      <h2>Race log</h2>
+      <ul id="log" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section id="result" hidden></section>
+</main>
+
+<dialog id="dlg"></dialog>
+<script src="sim.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
